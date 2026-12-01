@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { BuscaDeUsuarioPorEmail } from '../dominio/busca-de-usuario-por-email.js';
 import type { EmissorDeCredencial } from '../dominio/emissor-de-credencial.js';
 import {
+  ConsultaIndisponivel,
   CredenciaisInvalidas,
   DadosDeLoginInvalidos,
 } from '../dominio/erros-de-login.js';
@@ -44,7 +45,13 @@ export class EntrarComEmailESenha {
     }
     // RN03: a mesma normalização do cadastro (trim e minúsculas).
     const email = comando.email.trim().toLowerCase();
-    const usuario = await this.usuarios.buscarPorEmail(email);
+    let usuario;
+    try {
+      usuario = await this.usuarios.buscarPorEmail(email);
+    } catch (erro) {
+      // RN04: nada da causa vai na mensagem; ela fica em `cause` para o log.
+      throw new ConsultaIndisponivel({ cause: erro });
+    }
     if (usuario === null) {
       this.hashFicticio ??= this.hashDeSenha.gerar(randomUUID());
       await this.hashDeSenha.conferir(comando.senha, await this.hashFicticio);
