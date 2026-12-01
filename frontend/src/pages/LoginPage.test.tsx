@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, vi } from 'vitest';
@@ -161,5 +161,30 @@ describe('LoginPage', () => {
     );
     expect(screen.queryByText('Área do dashboard')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+  });
+
+  // UC25, F11
+  it('should disable the button while the request is in progress (CA11)', async () => {
+    let responder: (resposta: Response) => void = () => {};
+    const fetchMock = vi.fn(
+      () => new Promise<Response>((resolver) => (responder = resolver)),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderizar();
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-correta-1');
+    const botao = screen.getByRole('button', { name: 'Entrar' });
+    const formulario = botao.closest('form') as HTMLFormElement;
+
+    fireEvent.submit(formulario);
+
+    await waitFor(() => expect(botao).toBeDisabled());
+    // Um segundo envio durante a espera não chama a API de novo.
+    fireEvent.submit(formulario);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    responder(respostaJson(401));
+
+    await waitFor(() => expect(botao).toBeEnabled());
   });
 });
