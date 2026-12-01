@@ -1,5 +1,6 @@
 import type { BuscaDeUsuarioPorEmail } from '../dominio/busca-de-usuario-por-email.js';
 import type { EmissorDeCredencial } from '../dominio/emissor-de-credencial.js';
+import { DadosDeLoginInvalidos } from '../dominio/erros-de-login.js';
 import type { HashDeSenha } from '../dominio/hash-de-senha.js';
 
 export interface EntrarComEmailESenhaCommand {
@@ -23,6 +24,9 @@ export class EntrarComEmailESenha {
   async executar(
     comando: EntrarComEmailESenhaCommand,
   ): Promise<ResultadoDoLogin> {
+    if (comando.email.trim() === '' || comando.senha === '') {
+      throw new DadosDeLoginInvalidos();
+    }
     const usuario = await this.usuarios.buscarPorEmail(comando.email);
     const accessToken = await this.emissor.emitir(usuario!.id);
     return {
