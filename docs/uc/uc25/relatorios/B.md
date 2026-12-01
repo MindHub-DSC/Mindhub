@@ -16,3 +16,17 @@
 **Testes antigos trocados** (ADR-0007): `usuarios.e2e-spec.ts`, os dois E2E de perfis e o teste de integração de usuários passaram a enviar `senha`.
 **Limites:** a *migration* foi aplicada só no banco temporário de testes; nenhuma escrita no banco de desenvolvimento. O hash não é lido por nenhuma rota ainda (login vem na ADP-1).
 **O que a `main` ainda não faz:** nenhum login; usuários criados antes ficam sem senha (RN06).
+
+## F01 — login aceito devolve a credencial e a pessoa (issue #161, PR #179)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | frase: dado e-mail e senha corretos, quando o login é pedido, então devolve `accessToken` e a pessoa. Teste `should return the access token and the user when credentials are valid (CA01)`. A `main` ainda **não** conferia a senha, nem tratava e-mail inexistente; ninguém chegava a esse estado (sem rota) | |
+| RED | 1 teste rodou, 1 falhou pela asserção do resultado; o esqueleto do serviço, as portas e o cenário em memória entraram só para o teste rodar | `f01-red.md` |
+| GREEN | 114 testes unitários, build e lint com saída 0 | `f01-green.md` |
+| Mutação | 3 quebras (credencial vazia, nome trocado, hash vazando na resposta), todas acusadas; `git diff --exit-code -- src` = 0 | `f01-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint, 114 unitários e 50 de integração/E2E | `f01-copia-limpa.md` |
+| Refatoração | sem refatoração (as fatias seguintes alteram o mesmo trecho) | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f01-integracao.md` |
+
+**Limite:** a fatia usa o serviço em memória; nenhuma rota chama o serviço ainda. O PRE-1 foi conferido depois do merge em `pre1-integracao.md`, que entrou neste PR.
