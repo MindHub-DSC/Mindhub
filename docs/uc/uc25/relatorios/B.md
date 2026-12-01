@@ -72,3 +72,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f04-integracao.md` |
 
 **Limite:** a recusa é do serviço; a resposta HTTP 401 vem na ADP-1.
+
+## F05 — e-mail inexistente tem a mesma recusa (issue #165, PR #183)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado e-mail inexistente, então a recusa é igual à da senha errada (mesmo erro, nome e mensagem) e uma senha é conferida contra um hash fictício (RN01, RN02). Teste `should reject with the same error when the email is unknown (CA05)`. A `main` ainda não normalizava o e-mail (F06) nem tratava falha de consulta (F07); sem rota, ninguém chega | |
+| RED | Tests  1 failed | 8 passed (9) | `f05-red.md` |
+| GREEN | Tests  122 passed (122); build e lint com saída 0 | `f05-green.md` |
+| Mutação | 3 quebras, 3 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f05-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  122 passed (122);Tests  50 passed (50); | `f05-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f05-integracao.md` |
+
+**Limite:** a igualdade de tempo (RN02) é só de intenção: o teste observa que uma conferência acontece, não mede tempo.
