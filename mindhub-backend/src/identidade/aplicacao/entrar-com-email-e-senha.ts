@@ -12,7 +12,7 @@ export interface ResultadoDoLogin {
   usuario: { id: string; nome: string; email: string };
 }
 
-/** UC25 — Entrar com e-mail e senha. Esqueleto: só o necessário para os testes rodarem (RED da F01). */
+/** UC25 — Entrar com e-mail e senha. */
 export class EntrarComEmailESenha {
   constructor(
     private readonly usuarios: BuscaDeUsuarioPorEmail,
@@ -21,8 +21,13 @@ export class EntrarComEmailESenha {
   ) {}
 
   async executar(
-    _comando: EntrarComEmailESenhaCommand,
+    comando: EntrarComEmailESenhaCommand,
   ): Promise<ResultadoDoLogin> {
-    return { accessToken: '', usuario: { id: '', nome: '', email: '' } };
+    const usuario = await this.usuarios.buscarPorEmail(comando.email);
+    const accessToken = await this.emissor.emitir(usuario!.id);
+    return {
+      accessToken,
+      usuario: { id: usuario!.id, nome: usuario!.nome, email: usuario!.email },
+    };
   }
 }
