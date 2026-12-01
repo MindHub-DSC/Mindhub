@@ -13,6 +13,9 @@ export interface ResultadoDoLogin {
   usuario: { id: string; nome: string; email: string };
 }
 
+const LIMITE_DO_EMAIL = 254;
+const LIMITE_DA_SENHA = 128;
+
 /** UC25 — Entrar com e-mail e senha. */
 export class EntrarComEmailESenha {
   constructor(
@@ -24,7 +27,12 @@ export class EntrarComEmailESenha {
   async executar(
     comando: EntrarComEmailESenhaCommand,
   ): Promise<ResultadoDoLogin> {
-    if (comando.email.trim() === '' || comando.senha === '') {
+    if (
+      comando.email.trim() === '' ||
+      comando.senha === '' ||
+      comando.email.trim().length > LIMITE_DO_EMAIL ||
+      comando.senha.length > LIMITE_DA_SENHA
+    ) {
       throw new DadosDeLoginInvalidos();
     }
     const usuario = await this.usuarios.buscarPorEmail(comando.email);
