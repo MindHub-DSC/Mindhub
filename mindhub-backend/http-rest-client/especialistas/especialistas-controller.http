@@ -1,0 +1,50 @@
+# Recursos de apoio ao UC03: POST /usuarios (UC01) e POST /especialistas (UC02).
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Só há o Grupo A (não depende de dados prévios). O projeto não tem seed, então
+# não existe Grupo B (cenários com dados semeados): Não aplicável.
+@baseUrl = http://localhost:3000
+
+### Usuário válido → esperado: 201 Created
+# @name usuario
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Carla Dias", "email": "carla-{{$guid}}@exemplo.test" }
+
+### Usuário com e-mail inválido → esperado: 400 Bad Request (z.email)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Sem Email", "email": "isso-nao-e-email" }
+
+### Perfil válido → esperado: 201 Created
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "descricao": "Perfil de apoio.",
+  "especialidades": ["Mentoria"]
+}
+
+### Segundo perfil para o mesmo usuário → esperado: 409 Conflict (PerfilJaExistente)
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "descricao": "Duplicado.",
+  "especialidades": ["Mentoria"]
+}
+
+### usuarioId malformado → esperado: 400 Bad Request (z.uuid)
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{ "usuarioId": "nao-e-uuid", "descricao": "x", "especialidades": [] }
+
+### usuarioId válido e inexistente → esperado: 422 Unprocessable Entity (UsuarioNaoReconhecido, D5)
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{ "usuarioId": "{{$guid}}", "descricao": "x", "especialidades": ["Mentoria"] }

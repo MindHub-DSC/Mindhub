@@ -1,0 +1,55 @@
+# UC03 — Publicar Serviço (POST /servicos), requisições do ciclo de desenvolvimento.
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Execute de cima para baixo: os passos 1 e 2 criam o ator que o passo 3 usa.
+# Nenhum UUID é fixo: {{$guid}} gera um novo a cada envio.
+@baseUrl = http://localhost:3000
+
+### 1. Preparar: cadastrar usuário (UC01) → esperado: 201 Created
+# @name usuario
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza",
+  "email": "ana-{{$guid}}@exemplo.test"
+}
+
+### 2. Preparar: cadastrar perfil de especialista (UC02, situação ATIVO) → esperado: 201 Created
+# @name perfil
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "descricao": "Consultora de produto com 10 anos em startups de saúde.",
+  "especialidades": ["Gestão de produto"]
+}
+
+### 3. Publicar Serviço de Reserva Direta, com condições → esperado: 201 Created (PublicarServico + paraResposta)
+# @name servico
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Mentoria de discovery",
+  "descricao": "Sessão individual para validar hipóteses de produto.",
+  "modeloContratacao": "RESERVA_DIRETA",
+  "condicoes": {
+    "preco": 15000,
+    "moeda": "BRL",
+    "duracaoMinutos": 60,
+    "modalidade": "ONLINE"
+  }
+}
+
+### 4. Publicar Serviço Sob Proposta, sem condições → esperado: 201 Created, "condicoes": null
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Consultoria sob medida",
+  "descricao": "Escopo e preço definidos em proposta.",
+  "modeloContratacao": "SOB_PROPOSTA"
+}

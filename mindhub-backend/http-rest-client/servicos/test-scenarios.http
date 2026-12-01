@@ -1,0 +1,146 @@
+# UC03 — matriz de cenários de POST /servicos (um por critério/fluxo do contrato real).
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Os dois primeiros blocos preparam o ator (perfil ATIVO); os demais dependem dele.
+# Mecanismos: schema Zod (strictObject) na fronteira → 400; invariantes do domínio
+# (ServicoInvalido → 400, CondicoesVigentesAusentes → 422); AtorSemPerfil → 404.
+@baseUrl = http://localhost:3000
+
+### Preparar: usuário → esperado: 201 Created
+# @name usuario
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Bruno Lima", "email": "bruno-{{$guid}}@exemplo.test" }
+
+### Preparar: perfil ATIVO → esperado: 201 Created
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "descricao": "Especialista de teste.",
+  "especialidades": ["Mentoria"]
+}
+
+### Cenário 1: Reserva Direta válida → esperado: 201 Created
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Serviço válido",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "RESERVA_DIRETA",
+  "condicoes": { "preco": 9000, "moeda": "BRL", "duracaoMinutos": 45, "modalidade": "ONLINE" }
+}
+
+### Cenário 2: Sob Proposta válido → esperado: 201 Created, condicoes null
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Serviço sob proposta",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "SOB_PROPOSTA"
+}
+
+### Cenário 3: corpo vazio → esperado: 400 Bad Request (schema Zod)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{}
+
+### Cenário 4: título só com espaços → esperado: 400 Bad Request (ServicoInvalido, domínio)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "   ",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "SOB_PROPOSTA"
+}
+
+### Cenário 5: modelo de contratação desconhecido → esperado: 400 Bad Request (z.enum)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Modelo inválido",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "ASSINATURA"
+}
+
+### Cenário 6: tipo inválido (titulo numérico) → esperado: 400 Bad Request (z.string)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": 123,
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "SOB_PROPOSTA"
+}
+
+### Cenário 7: propriedade extra → esperado: 400 Bad Request (strictObject REJEITA; não há descarte)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Com extra",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "SOB_PROPOSTA",
+  "situacao": "PUBLICADO"
+}
+
+### Cenário 8: usuarioId malformado → esperado: 400 Bad Request (z.uuid)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "nao-e-uuid",
+  "titulo": "Ator inválido",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "SOB_PROPOSTA"
+}
+
+### Cenário 9: Reserva Direta sem condições → esperado: 422 Unprocessable Entity (CondicoesVigentesAusentes)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Sem condições",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "RESERVA_DIRETA"
+}
+
+### Cenário 10: preço negativo → esperado: 400 Bad Request (ServicoInvalido)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Preço negativo",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "RESERVA_DIRETA",
+  "condicoes": { "preco": -1, "moeda": "BRL", "duracaoMinutos": 30, "modalidade": "ONLINE" }
+}
+
+### Cenário 11: ator sem perfil (UUID válido, não cadastrado) → esperado: 404 Not Found (AtorSemPerfil)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{$guid}}",
+  "titulo": "Sem perfil",
+  "descricao": "Descrição válida.",
+  "modeloContratacao": "SOB_PROPOSTA"
+}
+
+### Cenário 12 (NÃO VERIFICÁVEL por .http): perfil SUSPENSO → esperado: 403 Forbidden (PerfilSuspenso)
+# Não existe rota para suspender perfil (UC18 não implementado) nem seed: sem um perfil SUSPENSO,
+# o cenário só é coberto pelos testes automatizados (Service simulado). Não há requisição aqui.

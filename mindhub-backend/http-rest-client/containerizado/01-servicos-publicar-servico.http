@@ -1,0 +1,77 @@
+# UC03 — Publicar Serviço no ambiente containerizado (API + PostgreSQL em Compose).
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Grava 1 usuário, 1 perfil e 1 serviço por execução do bloco 1 a 3.
+@baseUrl = http://localhost:3000
+
+### Preparar: usuário → esperado: 201 Created
+# @name usuario
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Diego Rocha", "email": "diego-{{$guid}}@exemplo.test" }
+
+### Preparar: perfil ATIVO → esperado: 201 Created
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "descricao": "Perfil do ambiente containerizado.",
+  "especialidades": ["Mentoria"]
+}
+
+### Cenário 1: publicar Reserva Direta válida → esperado: 201 Created
+# @name criarServico
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Mentoria containerizada",
+  "descricao": "Serviço criado pela coleção do contêiner.",
+  "modeloContratacao": "RESERVA_DIRETA",
+  "condicoes": { "preco": 12000, "moeda": "BRL", "duracaoMinutos": 60, "modalidade": "ONLINE" }
+}
+
+### Guarde o identificador da resposta acima para a consulta SQL do README
+@servicoId = {{criarServico.response.body.id}}
+
+### Cenário 2: corpo vazio → esperado: 400 Bad Request
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{}
+
+### Cenário 3: propriedade extra → esperado: 400 Bad Request (strictObject rejeita)
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Com extra",
+  "descricao": "x",
+  "modeloContratacao": "SOB_PROPOSTA",
+  "situacao": "PUBLICADO"
+}
+
+### Cenário 4: Reserva Direta sem condições → esperado: 422 Unprocessable Entity
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuario.response.body.id}}",
+  "titulo": "Sem condições",
+  "descricao": "x",
+  "modeloContratacao": "RESERVA_DIRETA"
+}
+
+### Cenário 5: ator sem perfil → esperado: 404 Not Found
+POST {{baseUrl}}/servicos
+Content-Type: application/json
+
+{
+  "usuarioId": "{{$guid}}",
+  "titulo": "Sem perfil",
+  "descricao": "x",
+  "modeloContratacao": "SOB_PROPOSTA"
+}
