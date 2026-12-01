@@ -16,3 +16,14 @@ export class CredenciaisInvalidas extends Error {
     this.name = 'CredenciaisInvalidas';
   }
 }
+
+/**
+ * UC25 (RN04): a consulta falhou. A mensagem é genérica; a causa fica só em
+ * `cause`, para o log do servidor, e nunca vai à resposta.
+ */
+export class ConsultaIndisponivel extends Error {
+  constructor(options?: { cause?: unknown }) {
+    super('Não foi possível concluir o login agora. Tente novamente.', options);
+    this.name = 'ConsultaIndisponivel';
+  }
+}
