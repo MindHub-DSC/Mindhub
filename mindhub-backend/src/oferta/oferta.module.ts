@@ -7,6 +7,11 @@ import {
   type ReconhecimentoDeUsuario,
 } from '../identidade/publico/reconhecimento-de-usuario.js';
 import { CadastrarPerfilEspecialista } from './aplicacao/cadastrar-perfil-especialista.js';
+import {
+  CONSULTA_SERVICOS,
+  ListarServicos,
+  type ConsultaServicos,
+} from './aplicacao/listar-servicos.js';
 import { PublicarServico } from './aplicacao/publicar-servico.js';
 import {
   PERFIS_ESPECIALISTA_REPOSITORIO,
@@ -17,7 +22,9 @@ import {
   type ServicosRepositorio,
 } from './dominio/servicos.repositorio.js';
 import { PerfisEspecialistaController } from './http/perfis-especialista.controller.js';
+import { ServicosConsultaController } from './http/servicos-consulta.controller.js';
 import { ServicosController } from './http/servicos.controller.js';
+import { ConsultaServicosTypeOrm } from './infra/consulta-servicos.typeorm.js';
 import { PerfilEspecialistaOrmEntity } from './infra/perfil-especialista.orm-entity.js';
 import { PerfisEspecialistaTypeOrmRepositorio } from './infra/perfis-especialista.typeorm-repositorio.js';
 import { ServicoOrmEntity } from './infra/servico.orm-entity.js';
@@ -33,7 +40,11 @@ import { ServicosTypeOrmRepositorio } from './infra/servicos.typeorm-repositorio
     IdentidadeModule,
     TypeOrmModule.forFeature([PerfilEspecialistaOrmEntity, ServicoOrmEntity]),
   ],
-  controllers: [PerfisEspecialistaController, ServicosController],
+  controllers: [
+    PerfisEspecialistaController,
+    ServicosController,
+    ServicosConsultaController,
+  ],
   providers: [
     {
       provide: PERFIS_ESPECIALISTA_REPOSITORIO,
@@ -64,6 +75,18 @@ import { ServicosTypeOrmRepositorio } from './infra/servicos.typeorm-repositorio
         servicos: ServicosRepositorio,
       ) => new PublicarServico(perfis, servicos),
       inject: [PERFIS_ESPECIALISTA_REPOSITORIO, SERVICOS_REPOSITORIO],
+    },
+    // UC04: consulta de leitura própria (RN01 exige unir o perfil ao Serviço).
+    {
+      provide: CONSULTA_SERVICOS,
+      useFactory: (orm: Repository<ServicoOrmEntity>) =>
+        new ConsultaServicosTypeOrm(orm),
+      inject: [getRepositoryToken(ServicoOrmEntity)],
+    },
+    {
+      provide: ListarServicos,
+      useFactory: (consulta: ConsultaServicos) => new ListarServicos(consulta),
+      inject: [CONSULTA_SERVICOS],
     },
   ],
 })

@@ -107,7 +107,9 @@ describe('ConsultaServicosEmMemoria', () => {
   });
 
   it('mantém a ordem de registro e pagina (P6)', async () => {
-    const consulta = montar(['A', 'B', 'C', 'D', 'E'].map((t) => servicoDe(ativo, t)));
+    const consulta = montar(
+      ['A', 'B', 'C', 'D', 'E'].map((t) => servicoDe(ativo, t)),
+    );
     const p2 = await consulta.listarPublicados({ page: 2, limit: 2 });
     expect(p2.itens.map((s) => s.titulo)).toEqual(['C', 'D']);
     expect(p2.total).toBe(5);
