@@ -1,6 +1,6 @@
 # Evidência de comando — UC25
 
-> Remoções declaradas: códigos de cor do terminal; caminho da máquina trocado por `<REPO>`; senha de teste do banco temporário trocada por `<SENHA-DE-TESTE>`. Saída limitada às últimas 70 linhas.
+> Remoções declaradas: códigos de cor do terminal; caminhos da máquina trocados por `<REPO>`, `<TEMP>` e `<HOME>`; senha de teste do banco temporário trocada por `<SENHA-DE-TESTE>`. Saída limitada às últimas 70 linhas.
 
 ## RED do PRE-1
 
