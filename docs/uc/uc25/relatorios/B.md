@@ -199,3 +199,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f11-integracao.md` |
 
 **Limite:** o bloqueio é do estado do formulário; o prazo de espera vem na F14.
+
+## F12 — o aviso anterior some em um novo envio (frontend) (issue #173, PR #195)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado um aviso na tela, quando um novo envio começa, então o aviso some enquanto a resposta não chega. Teste `should clear the previous warning on a new submit (CA12)`. O plano previa que esse teste tendia a passar de primeira; **não passou**: o RED falhou pelo comportamento ausente (o aviso persistia). A `main` ainda não tratava outra falha (F13) nem o prazo (F14) | |
+| RED | Tests  1 failed | 16 passed (17) | `f12-red.md` |
+| GREEN | Tests  17 passed (17); build e lint com saída 0 | `f12-green.md` |
+| Mutação | 2 quebras, 2 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f12-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  17 passed (17); | `f12-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f12-integracao.md` |
+
+**Limite:** uma quebra equivalente (limpar o aviso antes da guarda do envio em andamento) não é acusada, porque durante a espera o aviso já é nulo (`f12-equivalente.md`).
