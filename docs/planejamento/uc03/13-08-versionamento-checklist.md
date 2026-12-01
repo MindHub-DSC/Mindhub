@@ -10,13 +10,13 @@
 | Alterações fora da pasta | nenhuma (`src/`, `test/`, migrations, `compose.yaml` e `pnpm-lock.yaml` intactos) |
 | Segredos | `grep` por password/senha/token/secret/authorization: sem ocorrências; `.env` ignorado |
 | Branch de docs | `docs/material-13-uc03`, criada a partir de `docs/material-12-uc03` |
-| Commit, push, PR | **não feitos** (não solicitados) |
+| Commit, push, PR | Feitos em 01/12/2026 após autorização do estudante (ver abaixo) |
 
 ## GitHub
 
 - Issues do UC03 consultadas: #35 (Épico) e #36 a #41, #141, #144, #147. Não existia Issue do Material 13; foi criada a **#149** `[UC03-SUB-10] [INFRA] Coleção REST Client e verificação automatizada da API` (01/12/2026, com autorização do estudante), vinculada ao Épico #35 e ao Project.
 - Branch-base: `feature/144-uc03-contrato-http`, porque a `main` não tem o UC03. O PR deste trabalho só poderá apontar para a `main` depois que a cadeia #142, #145 for integrada; até lá, apontar para `feature/144` (decisão do estudante).
-- Revisão humana: **pendente**. Nenhum merge feito.
+- Commits `7c7cb59` (código) e `e1dafd1` (docs); Draft PR #150 e PR #151. Revisão humana: **pendente**. Nenhum merge feito.
 
 ## Efeitos no ambiente do estudante
 
@@ -49,4 +49,5 @@
 | Nenhum `down -v`, volume ou `prune`; só a API reiniciada | Confirmado |
 | Migrations intactas | Confirmado |
 | Issue do Material 13 | Confirmado: #149, vinculada ao Épico #35 e ao Project |
-| PR e revisão humana | **Pendente** |
+| PR | Confirmado: Draft PR #150 (código, base `feature/144`) e PR #151 (docs, base `docs/material-12-uc03`); #149 em `In Review` |
+| Revisão humana | **Pendente** |
