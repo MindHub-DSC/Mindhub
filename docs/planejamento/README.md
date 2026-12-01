@@ -25,6 +25,7 @@ Cada pasta contém os 12 artefatos do prompt `docs/prompts/01-planejamento-de-Im
 | UC19 | Reativar Perfil de Especialista | C2 | Secundário | [uc19](uc19/) | 5 | Planejamento gerado em 10/11/2026; não publicado no GitHub |
 | UC20 | Abrir Disputa | C6 | Futuro | [uc20](uc20/) | 5 | Planejamento gerado em 10/11/2026; não publicado no GitHub |
 | UC21 | Decidir Disputa | C6 | Futuro | [uc21](uc21/) | 6 | Planejamento gerado em 10/11/2026; não publicado no GitHub |
+| UC24 | Autenticar Usuário — interface base do frontend (proposto, fora do catálogo UC01–UC21) | Frontend | — | [uc24-autenticar-usuario](uc24-autenticar-usuario/) | — (proposta, sem Issues) | Base e testes de interface; login real adiado (ADR-0003) |
 
 ## Observações
 

@@ -9,6 +9,7 @@ cp .env.example .env     # VITE_API_BASE_URL=http://localhost:3000 (o .env não 
 pnpm install
 pnpm dev                 # http://localhost:5173
 pnpm build && pnpm lint
+pnpm test                # Vitest + Testing Library (9 testes)
 ```
 
 ## Rotas (todas públicas por enquanto)
