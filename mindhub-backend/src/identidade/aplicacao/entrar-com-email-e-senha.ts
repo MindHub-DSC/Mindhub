@@ -42,7 +42,9 @@ export class EntrarComEmailESenha {
     ) {
       throw new DadosDeLoginInvalidos();
     }
-    const usuario = await this.usuarios.buscarPorEmail(comando.email);
+    // RN03: a mesma normalização do cadastro (trim e minúsculas).
+    const email = comando.email.trim().toLowerCase();
+    const usuario = await this.usuarios.buscarPorEmail(email);
     if (usuario === null) {
       this.hashFicticio ??= this.hashDeSenha.gerar(randomUUID());
       await this.hashDeSenha.conferir(comando.senha, await this.hashFicticio);

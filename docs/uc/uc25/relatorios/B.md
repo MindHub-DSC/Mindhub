@@ -86,3 +86,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f05-integracao.md` |
 
 **Limite:** a igualdade de tempo (RN02) é só de intenção: o teste observa que uma conferência acontece, não mede tempo.
+
+## F06 — e-mail com maiúsculas ou espaços é aceito (issue #166, PR #184)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado e-mail com maiúsculas e espaços nas pontas, então é aceito e a resposta traz o e-mail cadastrado (RN03). Teste `should accept the login when the email has uppercase or spaces (CA06)`; era um RED válido (o serviço ainda não normalizava), não caracterização. A `main` ainda não tratava falha de consulta (F07); sem rota, ninguém chega | |
+| RED | Tests  1 failed | 9 passed (10) | `f06-red.md` |
+| GREEN | Tests  123 passed (123); build e lint com saída 0 | `f06-green.md` |
+| Mutação | 3 quebras, 3 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f06-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  123 passed (123);Tests  50 passed (50); | `f06-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f06-integracao.md` |
+
+**Limite:** o serviço normaliza; o DTO HTTP da ADP-1 também deve aceitar o e-mail sem exigir a forma já normalizada.

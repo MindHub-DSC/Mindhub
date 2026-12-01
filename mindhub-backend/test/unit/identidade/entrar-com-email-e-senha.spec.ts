@@ -126,4 +126,26 @@ describe('UC25 — Entrar com e-mail e senha', () => {
     expect(cenario.hash.conferidos[0]?.senha).toBe('qualquer-senha-3');
     expect(cenario.emitidos).toEqual([]);
   });
+
+  // F06
+  it('should accept the login when the email has uppercase or spaces (CA06)', async () => {
+    const cenario = criarCenarioDeLogin();
+    const ana = cenario.cadastrar({
+      email: 'ana@example.com',
+      senha: 'senha-correta-1',
+    });
+
+    const resultado = await cenario.servico.executar({
+      email: '  ANA@Example.COM  ',
+      senha: 'senha-correta-1',
+    });
+
+    expect(cenario.buscas).toEqual(['ana@example.com']);
+    // A resposta traz o e-mail cadastrado, não o digitado.
+    expect(resultado.usuario).toEqual({
+      id: ana.id,
+      nome: 'Ana',
+      email: 'ana@example.com',
+    });
+  });
 });
