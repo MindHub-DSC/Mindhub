@@ -157,3 +157,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f15-integracao.md` |
 
 **Limite:** o `/dashboard` segue aberto a qualquer pessoa (RN-UC24-01): entrar não protege nada ainda; a `main` do frontend ficou vermelha entre o merge do #190 e o do #191.
+
+## F09 — campo vazio mostra aviso e nada é enviado (frontend) (issue #170, PR #192)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado campo vazio, então a tela mostra `Informe e-mail e senha.` (`role=alert`) e nada é enviado. Teste `should warn and send nothing when a field is empty (CA09)` (3 casos). A `main` ainda mantinha o aviso em novo envio (F12) e não tratava recusa nem falha (F10, F13) | |
+| RED | Tests  3 failed | 10 passed (13) | `f09-red.md` |
+| GREEN | Tests  13 passed (13); build e lint com saída 0 | `f09-green.md` |
+| Mutação | 4 quebras, 4 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f09-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  13 passed (13); | `f09-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f09-integracao.md` |
+
+**Limite:** o `trim` do e-mail é um **mutante equivalente** no DOM: o campo `type=email` já descarta espaços nas pontas, então a quebra não é acusada (`f09-equivalente.md`); o `trim` fica como proteção extra e não tem teste que o isole.
