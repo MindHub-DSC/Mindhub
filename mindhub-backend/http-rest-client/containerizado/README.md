@@ -16,7 +16,10 @@ docker compose ps        # API "Up" e postgres "healthy"
 | `00-smoke.http` | `GET /` → 200 e rota inexistente → 404 |
 | `01-servicos-publicar-servico.http` | UC03 (`POST /servicos`): sucesso, 400, 422 e 404, com `# @name` encadeando o identificador |
 | `02-especialistas-fronteira.http` | Fronteira dos recursos de apoio (400 e 422), sem depender de dados |
+| `03-servicos-listar-servicos.http` | UC04 (`GET /servicos`), somente leitura: listagem, paginação, página além do fim, 400 e 404 |
 | `run-checks.sh` | Verificação automatizada com asserções e código de saída |
+
+Os cenários de desenvolvimento do UC04 ficam em `../servicos/uc04-listar-servicos/` (um por critério de aceite, fluxo alternativo e de exceção).
 
 > Os `.http` exigem a extensão **REST Client** do VS Code e **não fazem asserção**: compare o status com o esperado no título de cada requisição. `# @name` e `{{criarServico.response.body.id}}` são recursos dessa extensão.
 
@@ -28,7 +31,7 @@ docker compose ps        # API "Up" e postgres "healthy"
 BASE_URL=http://localhost:3000 ./http-rest-client/containerizado/run-checks.sh
 ```
 
-O script confere, nesta ordem: serviços (API `Up`, banco `healthy`), smoke, migrations pendentes (somente leitura, espera 0), o UC03 (400, 422, 404 e o 201 válido), os recursos de apoio sem seed, o registro no banco e, com `--durability`, que o mesmo registro sobrevive ao reinício da API. Sai com código `0` se tudo passou e `1` se algo falhou.
+O script confere, nesta ordem: serviços (API `Up`, banco `healthy`), smoke, migrations pendentes (somente leitura, espera 0), o UC03 (400, 422, 404 e o 201 válido), o UC04 (`GET /servicos`: 200, ausência de campos internos, o serviço recém-publicado na listagem, página além do fim e os 400), os recursos de apoio sem seed, o registro no banco e, com `--durability`, que o mesmo registro sobrevive ao reinício da API. Sai com código `0` se tudo passou e `1` se algo falhou.
 
 ## O que o script grava
 

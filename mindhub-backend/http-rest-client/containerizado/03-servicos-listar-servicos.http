@@ -1,0 +1,25 @@
+# UC04 (recorte "listar Serviços") no ambiente containerizado. Somente leitura (GET).
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Pré-requisito: `docker compose up -d --build api` (a imagem precisa conter GET /servicos).
+@baseUrl = http://localhost:3000
+
+### Listagem padrão → esperado: 200 OK, { items, page: 1, limit: 20, total }
+GET {{baseUrl}}/servicos
+
+### Paginação → esperado: 200 OK, page 2 e limit 5
+GET {{baseUrl}}/servicos?page=2&limit=5
+
+### Página além do fim → esperado: 200 OK, items []
+GET {{baseUrl}}/servicos?page=100000
+
+### limit acima do teto → esperado: 400 Bad Request
+GET {{baseUrl}}/servicos?limit=101
+
+### page não numérico → esperado: 400 Bad Request
+GET {{baseUrl}}/servicos?page=abc
+
+### parâmetro não previsto → esperado: 400 Bad Request
+GET {{baseUrl}}/servicos?foo=1
+
+### rota inexistente → esperado: 404 Not Found
+GET {{baseUrl}}/servico

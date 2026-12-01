@@ -1,0 +1,39 @@
+# UC04 (recorte "listar Serviços") — matriz de cenários de GET /servicos, um por CA/FA/FE.
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Somente leitura (nenhum POST). Mecanismos: schema Zod da query (strictObject) → 400;
+# regra de page/limit no serviço ListarServicos (ParametrosDePaginaInvalidos) → 400.
+@baseUrl = http://localhost:3000
+
+### CA1 listagem padrão (FA-02, sem critério) → esperado: 200 OK, sem os campos situacao, publicadoEm e ordem nos itens
+GET {{baseUrl}}/servicos
+
+### CA2 paginação → esperado: 200 OK, page 2 e limit 5
+GET {{baseUrl}}/servicos?page=2&limit=5
+
+### CA3 página além do fim (FA-01) → esperado: 200 OK, items [] e total preservado
+GET {{baseUrl}}/servicos?page=100000
+
+### FE-01 page zero → esperado: 400 Bad Request (ParametrosDePaginaInvalidos)
+GET {{baseUrl}}/servicos?page=0
+
+### FE-01 limit acima do teto → esperado: 400 Bad Request (ParametrosDePaginaInvalidos)
+GET {{baseUrl}}/servicos?limit=101
+
+### FE-01 limit zero → esperado: 400 Bad Request (ParametrosDePaginaInvalidos)
+GET {{baseUrl}}/servicos?limit=0
+
+### FE-01 page não numérico → esperado: 400 Bad Request (schema Zod da query)
+GET {{baseUrl}}/servicos?page=abc
+
+### FE-01 número decimal → esperado: 400 Bad Request (schema Zod da query)
+GET {{baseUrl}}/servicos?page=1.5
+
+### FE-01 parâmetro não previsto → esperado: 400 Bad Request (strictObject)
+GET {{baseUrl}}/servicos?foo=1
+
+### Rota inexistente → esperado: 404 Not Found
+GET {{baseUrl}}/servico
+
+### FE-02 falha de armazenamento → esperado: 503 Service Unavailable (NÃO verificável aqui)
+# Só ocorre com o banco fora do ar; é coberto pelos testes automatizados (servicos-listagem.http.spec.ts).
+# Não há requisição: derrubar o banco de desenvolvimento não é permitido por esta coleção.
