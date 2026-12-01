@@ -227,3 +227,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f13-integracao.md` |
 
 **Limite:** qualquer resposta que não seja 200/201 nem 401 vira indisponibilidade, inclusive 400; o 400 não acontece com o formulário validado.
+
+## F14 — sem resposta em 10 segundos a espera termina (frontend) (issue #175, PR #197)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado servidor sem resposta, quando passam 10 segundos, então a requisição é cancelada, a tela avisa `Serviço indisponível...` e o botão volta a ficar livre; antes do prazo (9,999 s) a espera continua. Teste `should end the wait and warn when there is no response in time (CA14)`, com a forma da prova decidida antes (relógio simulado e um `fetch` que só termina pelo `AbortSignal`), mais a caracterização `should not cancel a request that answered in time`, provada pela mutação que não desfaz o prazo. Com esta fatia a tela do UC25 está completa; a ligação com a API real ainda não foi conferida | |
+| RED | Tests  2 failed | 20 passed (22) | `f14-red.md` |
+| GREEN | Tests  22 passed (22); build e lint com saída 0 | `f14-green.md` |
+| Mutação | 5 quebras, 5 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f14-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  22 passed (22); | `f14-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f14-integracao.md` |
+
+**Limite:** o prazo é de 10 s fixo (P7) e usa o relógio simulado; o comportamento em um navegador real e contra a API real é a etapa 5.
