@@ -3,6 +3,8 @@ import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../api/apiClient';
 
+const AVISO_INDISPONIVEL = 'Serviço indisponível. Tente novamente em instantes.';
+
 export function LoginPage() {
   const navegar = useNavigate();
   const [aviso, setAviso] = useState<string | null>(null);
@@ -33,7 +35,12 @@ export function LoginPage() {
         navegar('/dashboard');
       } else if (resposta.status === 401) {
         setAviso('E-mail ou senha inválidos.');
+      } else {
+        setAviso(AVISO_INDISPONIVEL);
       }
+    } catch {
+      // Falha de rede: o aviso não traz a causa nem os dados do pedido.
+      setAviso(AVISO_INDISPONIVEL);
     } finally {
       setEnviando(false);
     }

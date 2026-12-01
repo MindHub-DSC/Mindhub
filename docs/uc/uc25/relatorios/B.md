@@ -213,3 +213,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f12-integracao.md` |
 
 **Limite:** uma quebra equivalente (limpar o aviso antes da guarda do envio em andamento) não é acusada, porque durante a espera o aviso já é nulo (`f12-equivalente.md`).
+
+## F13 — outra falha mostra o aviso de indisponibilidade (frontend) (issue #174, PR #196)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dada falha de rede ou resposta 5xx, então a tela mostra `Serviço indisponível. Tente novamente em instantes.` sem a causa nem os dados do pedido, e o botão volta a ficar livre. Teste `should show the unavailable warning when the request fails (CA13)` (3 casos). A `main` ainda não tinha prazo de espera (F14): sem resposta, o botão ficava bloqueado até o navegador desistir | |
+| RED | Tests  3 failed | 17 passed (20) | `f13-red.md` |
+| GREEN | Tests  20 passed (20); build e lint com saída 0 | `f13-green.md` |
+| Mutação | 4 quebras, 4 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f13-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  20 passed (20); | `f13-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f13-integracao.md` |
+
+**Limite:** qualquer resposta que não seja 200/201 nem 401 vira indisponibilidade, inclusive 400; o 400 não acontece com o formulário validado.

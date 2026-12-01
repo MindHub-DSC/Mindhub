@@ -226,4 +226,26 @@ describe('LoginPage', () => {
     );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  // UC25, F13
+  it.each([
+    ['a API não responde (falha de rede)', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['a API responde 503', () => Promise.resolve(respostaJson(503))],
+    ['a API responde 500', () => Promise.resolve(respostaJson(500))],
+  ])(
+    'should show the unavailable warning when the request fails (CA13): %s',
+    async (_caso, resposta) => {
+      vi.stubGlobal('fetch', vi.fn(resposta));
+      renderizar();
+      await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+      await userEvent.type(screen.getByLabelText('Senha'), 'senha-correta-1');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Serviço indisponível. Tente novamente em instantes.',
+      );
+      expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+    },
+  );
 });
