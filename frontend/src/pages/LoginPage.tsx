@@ -23,7 +23,11 @@ export function LoginPage() {
       body: JSON.stringify({ email, senha }),
     });
     // P4: o sucesso leva ao dashboard; a credencial não é guardada.
-    if (resposta.ok) navegar('/dashboard');
+    if (resposta.ok) {
+      navegar('/dashboard');
+    } else if (resposta.status === 401) {
+      setAviso('E-mail ou senha inválidos.');
+    }
   }
 
   return (
