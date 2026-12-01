@@ -50,7 +50,7 @@
 | Etapa | Resultado | Prova |
 |---|---|---|
 | Antes | dado e-mail com mais de 254 caracteres ou senha com mais de 128, então é recusado sem consultar. Testes `should reject the login when a field exceeds the limit (CA03)` e a caracterização do limite inclusivo (254 e 128 passam, **passa de primeira**, validada por mutação). A `main` ainda aceitava qualquer senha; sem rota, ninguém chega | |
-| RED | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | `f03-red.md` |
+| RED | Tests  2 failed | 5 passed (7) | `f03-red.md` |
 | GREEN | Tests  120 passed (120); build e lint com saída 0 | `f03-green.md` |
 | Mutação | 4 quebras, 4 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f03-mutacao.md` |
 | Cópia limpa, sem `.env` | build, lint e testes: Tests  120 passed (120);Tests  50 passed (50); | `f03-copia-limpa.md` |
@@ -58,3 +58,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f03-integracao.md` |
 
 **Limite:** o limite vale no serviço; o limite HTTP (zod) vem na ADP-1.
+
+## F04 — senha errada é recusada (issue #164, PR #182)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dada senha errada, quando o login é pedido, então é recusado e nenhuma credencial é emitida. Teste `should reject the login when the password is wrong (CA04)`. A `main` ainda terminava em erro não tratado para e-mail inexistente (F05); sem rota, ninguém chega | |
+| RED | Tests  1 failed | 7 passed (8) | `f04-red.md` |
+| GREEN | Tests  121 passed (121); build e lint com saída 0 | `f04-green.md` |
+| Mutação | 3 quebras, 3 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f04-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  121 passed (121);Tests  50 passed (50); | `f04-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f04-integracao.md` |
+
+**Limite:** a recusa é do serviço; a resposta HTTP 401 vem na ADP-1.
