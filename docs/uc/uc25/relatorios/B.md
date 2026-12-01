@@ -143,3 +143,17 @@
 
 **Limite:** o teste usa `fetch` simulado; a ligação com a API real só é provada na conferência final (etapa 5). A ADR-0008 está como Proposta (aplicada por delegação).
 
+
+## F15 — login aceito leva ao dashboard (frontend; fatia acrescentada) (issue #188, PR #191)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | fatia **acrescentada na etapa 4**: a decisão P4 não tinha critério nem fatia (lacuna de cobertura achada ao planejar a tela). Dado o login aceito, quando a resposta chega, então a tela vai para `/dashboard` e nada é guardado em `localStorage` ou `sessionStorage`. Teste `should go to the dashboard when the login is accepted (CA15)`. **Falha do processo:** o PR #190 foi integrado só com o RED (a substituição de texto do GREEN falhou em silêncio e o script integrou com os testes vermelhos); o GREEN entrou pelo PR #191, que é o que esta seção registra. **Lacuna de mutação:** a quebra "navegar mesmo com recusa" **não foi acusada** (`f15-lacuna.md`), porque nenhum teste cobre a recusa ainda; será fechada na F10 | |
+| RED | Tests  1 failed | 9 passed (10) | `f15-red.md` |
+| GREEN | Tests  10 passed (10); build e lint com saída 0 | `f15-green.md` |
+| Mutação | 3 quebras, 3 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f15-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  10 passed (10); | `f15-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f15-integracao.md` |
+
+**Limite:** o `/dashboard` segue aberto a qualquer pessoa (RN-UC24-01): entrar não protege nada ainda; a `main` do frontend ficou vermelha entre o merge do #190 e o do #191.
