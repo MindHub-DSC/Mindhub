@@ -30,3 +30,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f01-integracao.md` |
 
 **Limite:** a fatia usa o serviço em memória; nenhuma rota chama o serviço ainda. O PRE-1 foi conferido depois do merge em `pre1-integracao.md`, que entrou neste PR.
+
+## F02 — campo vazio é recusado (issue #162, PR #180)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado campo vazio, quando o login é pedido, então é recusado sem consultar. Teste `should reject the login when a field is empty (CA02)` (3 casos). A `main` ainda aceitava qualquer senha e não tratava e-mail inexistente; sem rota, ninguém chega a esse estado | |
+| RED | 4 testes rodaram (1 da F01 e 3 da F02), 3 falharam pelo comportamento ausente (um deles resolveu em vez de recusar) | `f02-red.md` |
+| GREEN | 117 testes unitários, build e lint com saída 0 | `f02-green.md` |
+| Mutação | 3 quebras (sem `trim`, consulta antes de recusar, senha vazia aceita), todas acusadas; `git diff --exit-code -- src` = 0. A primeira tentativa de duas quebras **não foi aplicada** (aspas do prettier no `sed`); foi refeita e a evidência registra só a rodada válida | `f02-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint, 117 unitários e 50 de integração/E2E | `f02-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f02-integracao.md` |
+
+**Limite:** a recusa vale no serviço; a validação HTTP (zod) vem na ADP-1.
