@@ -5,110 +5,54 @@
 ## GREEN da F15: testes
 
 - Comando: `pnpm test`
-- Data e hora (UTC): 2026-12-01T19:16:09Z
-- Commit de base: ed0920e
+- Data e hora (UTC): 2026-12-01T19:17:15Z
+- Commit de base: 89f5a22
 - Ambiente: Node v24.19.0, pnpm 12.9.1, PostgreSQL temporário (contêiner) em porta livre
-- Código de saída: 1
+- Código de saída: 0
 
 ```text
-          </button>
-        </form>
-      </section>
-    </main>
-  </div>
-</body>
+$ vitest run
 
-Ignored nodes: comments, script, style
-<body>
-  <div>
-    <main
-      class="page"
-    >
-      <section
-        class="card"
-      >
-        <h1>
-          Login
-        </h1>
-        <p>
-          Informe suas credenciais para acessar o dashboard.
-        </p>
-        <form
-          class="form"
-        >
-          <label>
-            E-mail
-            <input
-              name="email"
-              placeholder="seu@email.com"
-              type="email"
-            />
-          </label>
-          <label>
-            Senha
-            <input
-              name="senha"
-              placeholder="Sua senha"
-              type="password"
-            />
-          </label>
-          <button
-            type="submit"
-          >
-            Entrar
-          </button>
-        </form>
-      </section>
-    </main>
-  </div>
-</body>
- ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
- ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/LoginPage.test.tsx:104:25
-    102|     await userEvent.click(screen.getByRole('button', { name: 'Entrar' …
-    103|
-    104|     expect(await screen.findByText('Área do dashboard')).toBeInTheDocu…
-       |                         ^
-    105|     // A credencial não é guardada no navegador (fora do escopo, P4).
-    106|     expect(window.localStorage.length).toBe(0);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ RUN  v5.1.2 <REPO>/frontend
 
 
- Test Files  1 failed | 2 passed (3)
-      Tests  1 failed | 9 passed (10)
-   Start at  16:16:06
-   Duration  3.50s (tests 42%, environment 41%, setup 11%, import 4%, transform 2%, worker 1%)
-
-[ELIFECYCLE] Test failed. See above for more details.
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  16:17:12
+   Duration  2.49s (environment 49%, tests 29%, setup 15%, import 5%, transform 2%, worker 1%)
 ```
 
 ## GREEN da F15: build
 
 - Comando: `pnpm build`
-- Data e hora (UTC): 2026-12-01T19:16:10Z
-- Commit de base: ed0920e
+- Data e hora (UTC): 2026-12-01T19:17:16Z
+- Commit de base: 89f5a22
 - Ambiente: Node v24.19.0, pnpm 12.9.1, PostgreSQL temporário (contêiner) em porta livre
-- Código de saída: 1
+- Código de saída: 0
 
 ```text
 $ tsc -b && vite build
-src/pages/LoginPage.tsx(2,10): error TS6133: 'useNavigate' is declared but its value is never read.
-src/pages/LoginPage.tsx(10,11): error TS6133: 'resposta' is declared but its value is never read.
-[ELIFECYCLE] Command failed with exit code 1.
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:  0.30 kB
+dist/assets/index-D5o-LcyO.css    0.63 kB │ gzip:  0.36 kB
+dist/assets/index-BEInkcYf.js   259.76 kB │ gzip: 82.61 kB
+
+✓ built in 164ms
 ```
 
 ## GREEN da F15: lint
 
 - Comando: `pnpm lint`
-- Data e hora (UTC): 2026-12-01T19:16:11Z
-- Commit de base: ed0920e
+- Data e hora (UTC): 2026-12-01T19:17:17Z
+- Commit de base: 89f5a22
 - Ambiente: Node v24.19.0, pnpm 12.9.1, PostgreSQL temporário (contêiner) em porta livre
 - Código de saída: 0
 
 ```text
 $ oxlint
-src/pages/LoginPage.tsx:2:10: warning eslint(no-unused-vars): Identifier 'useNavigate' is imported but never used. help: Consider removing this import.
-src/pages/LoginPage.tsx:10:11: warning eslint(no-unused-vars): Variable 'resposta' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
 ```
 

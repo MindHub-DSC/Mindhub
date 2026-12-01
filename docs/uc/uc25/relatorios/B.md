@@ -143,16 +143,3 @@
 
 **Limite:** o teste usa `fetch` simulado; a ligação com a API real só é provada na conferência final (etapa 5). A ADR-0008 está como Proposta (aplicada por delegação).
 
-## F15 — login aceito leva ao dashboard (frontend; fatia acrescentada) (issue #188, PR #190)
-
-| Etapa | Resultado | Prova |
-|---|---|---|
-| Antes | fatia **acrescentada na etapa 4**: a decisão P4 não tinha critério nem fatia (lacuna de cobertura achada ao planejar a tela). Dado o login aceito, quando a resposta chega, então a tela vai para `/dashboard` e nada é guardado em `localStorage` ou `sessionStorage`. Teste `should go to the dashboard when the login is accepted (CA15)`. A `main` ainda não tratava recusa nem falha na tela | |
-| RED | Tests  1 failed | 9 passed (10) | `f15-red.md` |
-| GREEN | Tests  1 failed | 9 passed (10); build e lint com saída 0 | `f15-green.md` |
-| Mutação |  quebras,  acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f15-mutacao.md` |
-| Cópia limpa, sem `.env` | build, lint e testes: Tests  1 failed | 9 passed (10); | `f15-copia-limpa.md` |
-| Refatoração | sem refatoração | |
-| Integração da `main` | verificação em cópia limpa depois do merge | `f15-integracao.md` |
-
-**Limite:** o `/dashboard` segue aberto a qualquer pessoa (RN-UC24-01): entrar não protege nada ainda.
