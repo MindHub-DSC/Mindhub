@@ -114,3 +114,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f07-integracao.md` |
 
 **Limite:** a falha é simulada por um repositório em memória que lança erro; a falha real do PostgreSQL só é provada na ADP-1.
+
+## ADP-1 — rota POST /auth/login, JWT e busca por e-mail (não é fatia) (issue #168, PR #187)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | adaptadores além do módulo 3 (ADR-0005): rota `POST /auth/login` (200, 401 igual para senha errada e e-mail inexistente, 400, 503 sem causa), JWT HS256 de 1 hora com só `sub`, `buscarPorEmail` no PostgreSQL e `JWT_SECRET` (mínimo de 32 caracteres, lido do ambiente; o `.env.example` leva só um texto de exemplo). Dependência nova: `@nestjs/jwt` 12.0.5, versão consultada na instalação. A `main` ainda não tinha tela ligada à API | |
+| RED | Tests  6 failed | 4 passed (10) | `adp1-red.md` |
+| GREEN | Tests  134 passed (134); build e lint com saída 0 | `adp1-green.md` |
+| Mutação | 7 quebras, 7 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `adp1-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  134 passed (134);Tests  54 passed (54); | `adp1-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `adp1-integracao.md` |
+
+**Limite:** quem usa o backend precisa definir `JWT_SECRET` no `.env` local antes de subir a API (o `.env` do desenvolvedor **não** foi alterado); o teste de falha do PostgreSQL real (503) só é provado com repositório que lança erro, não derrubando o banco.

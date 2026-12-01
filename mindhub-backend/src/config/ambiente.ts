@@ -37,3 +37,25 @@ export function lerAmbienteDoBanco(): AmbienteDoBanco {
   }
   return resultado.data;
 }
+
+const ambienteDeAutenticacaoSchema = z.object({
+  // HS256 (P3): segredo de pelo menos 32 caracteres, fora do Git.
+  JWT_SECRET: z.string().min(32),
+});
+
+export type AmbienteDeAutenticacao = z.infer<
+  typeof ambienteDeAutenticacaoSchema
+>;
+
+/** Segredo da credencial de acesso. A mensagem de erro cita o nome, nunca o valor. */
+export function lerAmbienteDeAutenticacao(): AmbienteDeAutenticacao {
+  carregarArquivoEnv();
+  const resultado = ambienteDeAutenticacaoSchema.safeParse(process.env);
+  if (!resultado.success) {
+    throw new Error(
+      'Configuração de autenticação inválida ou ausente: JWT_SECRET ' +
+        '(mínimo de 32 caracteres). Copie .env.example para .env.',
+    );
+  }
+  return resultado.data;
+}

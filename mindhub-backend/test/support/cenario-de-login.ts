@@ -34,7 +34,7 @@ export function criarCenarioDeLogin(opcoes?: { falhaNaBusca?: Error }) {
       return usuarios.get(email) ?? null;
     },
   };
-  const emissor: EmissorDeCredencial = {
+  const emissor: EmissorDeCredencial = opcoes?.emissor ?? {
     emitir: async (usuarioId) => {
       emitidos.push(usuarioId);
       return `token-de:${usuarioId}`;
