@@ -1,4 +1,5 @@
 import {
+  ConsultaIndisponivel,
   CredenciaisInvalidas,
   DadosDeLoginInvalidos,
 } from '../../../src/identidade/dominio/erros-de-login.js';
@@ -147,5 +148,24 @@ describe('UC25 — Entrar com e-mail e senha', () => {
       nome: 'Ana',
       email: 'ana@example.com',
     });
+  });
+
+  // F07
+  it('should report a failure without the cause when the lookup fails (CA07)', async () => {
+    const causa = new Error('connect ECONNREFUSED 10.0.0.5:5432 senha=segredo');
+    const cenario = criarCenarioDeLogin({ falhaNaBusca: causa });
+
+    const erro = await cenario.servico
+      .executar({ email: 'ana@example.com', senha: 'senha-correta-1' })
+      .catch((e: unknown) => e);
+
+    expect(erro).toBeInstanceOf(ConsultaIndisponivel);
+    const mensagem = (erro as Error).message;
+    expect(mensagem).not.toContain('ECONNREFUSED');
+    expect(mensagem).not.toContain('segredo');
+    expect(mensagem).not.toContain('ana@example.com');
+    expect((erro as Error).cause).toBe(causa);
+    expect(cenario.hash.conferidos).toEqual([]);
+    expect(cenario.emitidos).toEqual([]);
   });
 });
