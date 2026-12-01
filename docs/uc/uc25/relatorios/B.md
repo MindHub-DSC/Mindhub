@@ -100,3 +100,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f06-integracao.md` |
 
 **Limite:** o serviço normaliza; o DTO HTTP da ADP-1 também deve aceitar o e-mail sem exigir a forma já normalizada.
+
+## F07 — falha na consulta é informada sem a causa (issue #167, PR #185)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dada falha na consulta, então o erro é `ConsultaIndisponivel` com mensagem genérica, sem a causa nem o e-mail, e nada é conferido nem emitido (RN04). Teste `should report a failure without the cause when the lookup fails (CA07)`. Com esta fatia o serviço de login está completo no núcleo; ainda sem rota nem banco | |
+| RED | Tests  1 failed | 10 passed (11) | `f07-red.md` |
+| GREEN | Tests  124 passed (124); build e lint com saída 0 | `f07-green.md` |
+| Mutação | 3 quebras, 3 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f07-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  124 passed (124);Tests  50 passed (50); | `f07-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f07-integracao.md` |
+
+**Limite:** a falha é simulada por um repositório em memória que lança erro; a falha real do PostgreSQL só é provada na ADP-1.
