@@ -418,6 +418,10 @@ RN01; RN13 (o Modelo de Contratação declarado define o caminho comercial, deci
 - **POS-01:** o Cliente recebe especialistas e serviços compatíveis com o critério informado [T5 §3].
 - **POS-02:** nenhum estado do sistema é alterado [T5 §4.1].
 
+### Pós-condições (falha) [PROP]
+
+- **POS-03:** em qualquer recusa ou falha, nenhum estado do sistema é alterado e o Cliente não recebe resultado parcial.
+
 ### Fluxo principal
 
 1. O Cliente informa critérios de busca (por exemplo, área de atuação ou especialidade [T1 §3]).
@@ -432,6 +436,7 @@ RN01; RN13 (o Modelo de Contratação declarado define o caminho comercial, deci
 | FA-01 | Nenhum resultado | Lista vazia; não é erro [PROP] |
 | FA-02 | Busca sem critério | Listagem simples da oferta vigente [T5 §9.2] |
 | FE-01 | Critério fora do formato | Recusado na fronteira |
+| FE-02 | Falha ao consultar o armazenamento [PROP] | Resposta genérica de indisponibilidade, sem detalhes internos |
 
 ### Regras relacionadas
 
