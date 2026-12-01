@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../api/apiClient';
 
 export function LoginPage() {
@@ -6,7 +7,7 @@ export function LoginPage() {
     // Impede o envio nativo, que recarregaria a página.
     evento.preventDefault();
     const dados = new FormData(evento.currentTarget);
-    await fetch(`${API_BASE_URL}/auth/login`, {
+    const resposta = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
