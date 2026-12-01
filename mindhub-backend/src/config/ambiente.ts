@@ -59,3 +59,19 @@ export function lerAmbienteDeAutenticacao(): AmbienteDeAutenticacao {
   }
   return resultado.data;
 }
+
+/** Origem padrão do frontend em desenvolvimento (servidor do Vite). */
+const ORIGEM_PADRAO_DO_FRONTEND = 'http://localhost:5173';
+
+/**
+ * Origens que podem chamar a API pelo navegador: `CORS_ORIGINS`, separadas por
+ * vírgula, ou o servidor de desenvolvimento do frontend se a variável faltar.
+ */
+export function lerOrigensPermitidas(): string[] {
+  carregarArquivoEnv();
+  const configuradas = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origem) => origem.trim())
+    .filter((origem) => origem.length > 0);
+  return configuradas.length > 0 ? configuradas : [ORIGEM_PADRAO_DO_FRONTEND];
+}
