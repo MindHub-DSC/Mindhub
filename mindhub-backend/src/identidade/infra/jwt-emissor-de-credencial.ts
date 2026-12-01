@@ -1,10 +1,21 @@
+import { JwtService } from '@nestjs/jwt';
 import type { EmissorDeCredencial } from '../dominio/emissor-de-credencial.js';
 
-/** Esqueleto: só o necessário para os testes rodarem (RED do ADP-1). */
+/**
+ * Credencial de acesso do UC25 (P3): JWT assinado com HS256, válido por 1 hora,
+ * com só o id da pessoa em `sub`. Nome e e-mail não entram no token.
+ */
 export class JwtEmissorDeCredencial implements EmissorDeCredencial {
-  constructor(_segredo: string) {}
+  private readonly jwt: JwtService;
 
-  async emitir(_usuarioId: string): Promise<string> {
-    return '';
+  constructor(segredo: string) {
+    this.jwt = new JwtService({
+      secret: segredo,
+      signOptions: { algorithm: 'HS256', expiresIn: '1h' },
+    });
+  }
+
+  emitir(usuarioId: string): Promise<string> {
+    return this.jwt.signAsync({}, { subject: usuarioId });
   }
 }
