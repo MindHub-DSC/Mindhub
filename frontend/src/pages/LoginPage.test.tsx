@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, vi } from 'vitest';
 import { LoginPage } from './LoginPage';
 
@@ -76,5 +76,34 @@ describe('LoginPage', () => {
       email: 'ana@example.com',
       senha: 'senha-correta-1',
     });
+  });
+
+  // UC25, F15 (decisão P4: sucesso leva ao dashboard, sem guardar a credencial)
+  it('should go to the dashboard when the login is accepted (CA15)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          respostaJson(200, { accessToken: 'token-x', usuario: {} }),
+        ),
+    );
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<p>Área do dashboard</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-correta-1');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByText('Área do dashboard')).toBeInTheDocument();
+    // A credencial não é guardada no navegador (fora do escopo, P4).
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
   });
 });
