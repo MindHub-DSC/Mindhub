@@ -185,3 +185,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f10-integracao.md` |
 
 **Limite:** o texto do aviso é fixo na tela; não vem do corpo da resposta da API.
+
+## F11 — o botão fica bloqueado durante o envio (frontend) (issue #172, PR #194)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | durante o envio o botão "Entrar" fica bloqueado, um segundo envio não chama a API e o botão volta a ficar livre ao fim. Teste `should disable the button while the request is in progress (CA11)`. A mutação achou uma lacuna (botão bloqueado antes da validação não era acusado); o teste de **caracterização** `should keep the button enabled when the form is refused before sending` foi acrescentado depois e provado pelas mesmas quebras. A `main` ainda mantinha o aviso em novo envio (F12) e não tratava outra falha (F13) nem o prazo (F14): sem resposta, o botão ficava bloqueado até o navegador desistir | |
+| RED | Tests  1 failed | 14 passed (15) | `f11-red.md` |
+| GREEN | Tests  16 passed (16); build e lint com saída 0 | `f11-green.md` |
+| Mutação | 4 quebras, 4 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f11-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  16 passed (16); | `f11-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f11-integracao.md` |
+
+**Limite:** o bloqueio é do estado do formulário; o prazo de espera vem na F14.
