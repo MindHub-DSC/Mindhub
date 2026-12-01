@@ -1,0 +1,21 @@
+# Fronteira dos recursos de apoio (Grupo A: não dependem de dados prévios).
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+@baseUrl = http://localhost:3000
+
+### usuarioId malformado → esperado: 400 Bad Request (z.uuid)
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{ "usuarioId": "nao-e-uuid", "descricao": "x", "especialidades": [] }
+
+### usuarioId válido e inexistente → esperado: 422 Unprocessable Entity (UsuarioNaoReconhecido)
+POST {{baseUrl}}/especialistas
+Content-Type: application/json
+
+{ "usuarioId": "{{$guid}}", "descricao": "x", "especialidades": ["Mentoria"] }
+
+### e-mail inválido em /usuarios → esperado: 400 Bad Request (z.email)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Sem Email", "email": "isso-nao-e-email" }

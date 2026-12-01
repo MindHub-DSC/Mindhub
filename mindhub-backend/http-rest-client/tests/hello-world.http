@@ -1,0 +1,9 @@
+# Sanidade mínima da API. Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Requer a extensão REST Client do VS Code e a API ouvindo em @baseUrl.
+@baseUrl = http://localhost:3000
+
+### Prova de vida (AppController, template NestJS) → esperado: 200 OK, corpo "Hello World!"
+GET {{baseUrl}}/
+
+### Rota inexistente (roteador do Nest) → esperado: 404 Not Found
+GET {{baseUrl}}/nao-existe

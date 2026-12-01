@@ -1,0 +1,10 @@
+# Smoke test do ambiente containerizado.
+# Pré-requisito: `docker compose ps` com a API "Up" e o postgres "healthy".
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+@baseUrl = http://localhost:3000
+
+### GET / → esperado: 200 OK, "Hello World!"
+GET {{baseUrl}}/
+
+### Rota inexistente → esperado: 404 Not Found
+GET {{baseUrl}}/nao-existe
