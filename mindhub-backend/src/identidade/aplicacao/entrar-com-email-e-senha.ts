@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { BuscaDeUsuarioPorEmail } from '../dominio/busca-de-usuario-por-email.js';
 import type { EmissorDeCredencial } from '../dominio/emissor-de-credencial.js';
 import {
@@ -21,6 +22,9 @@ const LIMITE_DA_SENHA = 128;
 
 /** UC25 — Entrar com e-mail e senha. */
 export class EntrarComEmailESenha {
+  /** Hash de uma senha qualquer, para conferir algo quando o e-mail não existe (RN02). */
+  private hashFicticio?: Promise<string>;
+
   constructor(
     private readonly usuarios: BuscaDeUsuarioPorEmail,
     private readonly hashDeSenha: HashDeSenha,
@@ -39,17 +43,22 @@ export class EntrarComEmailESenha {
       throw new DadosDeLoginInvalidos();
     }
     const usuario = await this.usuarios.buscarPorEmail(comando.email);
+    if (usuario === null) {
+      this.hashFicticio ??= this.hashDeSenha.gerar(randomUUID());
+      await this.hashDeSenha.conferir(comando.senha, await this.hashFicticio);
+      throw new CredenciaisInvalidas();
+    }
     const confere = await this.hashDeSenha.conferir(
       comando.senha,
-      usuario!.senhaHash ?? '',
+      usuario.senhaHash ?? '',
     );
     if (!confere) {
       throw new CredenciaisInvalidas();
     }
-    const accessToken = await this.emissor.emitir(usuario!.id);
+    const accessToken = await this.emissor.emitir(usuario.id);
     return {
       accessToken,
-      usuario: { id: usuario!.id, nome: usuario!.nome, email: usuario!.email },
+      usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email },
     };
   }
 }
