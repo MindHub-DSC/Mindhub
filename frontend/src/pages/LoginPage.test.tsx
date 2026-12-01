@@ -1,14 +1,34 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, vi } from 'vitest';
 import { LoginPage } from './LoginPage';
 
-describe('LoginPage (interface preparada, sem login real)', () => {
+/** Endereço da API nos testes: vem de `test.env` em vite.config.ts. */
+const API = 'http://api.teste';
+
+function renderizar() {
+  return render(
+    <MemoryRouter>
+      <LoginPage />
+    </MemoryRouter>,
+  );
+}
+
+function respostaJson(status: number, corpo: unknown = {}) {
+  return new Response(JSON.stringify(corpo), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+describe('LoginPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   it('CA05: mostra o campo de e-mail do tipo email com o placeholder do material', () => {
-    render(<LoginPage />);
+    renderizar();
 
     const email = screen.getByLabelText('E-mail');
     expect(email).toHaveAttribute('type', 'email');
@@ -16,7 +36,7 @@ describe('LoginPage (interface preparada, sem login real)', () => {
   });
 
   it('CA06: mostra o campo de senha do tipo password, que não exibe o texto digitado', () => {
-    render(<LoginPage />);
+    renderizar();
 
     const senha = screen.getByLabelText('Senha');
     expect(senha).toHaveAttribute('type', 'password');
@@ -24,7 +44,7 @@ describe('LoginPage (interface preparada, sem login real)', () => {
   });
 
   it('CA07: tem o botão "Entrar" que envia o formulário', () => {
-    render(<LoginPage />);
+    renderizar();
 
     expect(screen.getByRole('button', { name: 'Entrar' })).toHaveAttribute(
       'type',
@@ -32,18 +52,29 @@ describe('LoginPage (interface preparada, sem login real)', () => {
     );
   });
 
-  it('CA08 (caracterização): enviar o formulário ainda não chama a API', () => {
-    const fetchEspiao = vi.fn();
-    vi.stubGlobal('fetch', fetchEspiao);
-    render(<LoginPage />);
+  // UC25, F08 (substitui o CA08 do UC24, ver ADR-0008)
+  it('should send the form data without reloading the page (CA08)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respostaJson(200));
+    vi.stubGlobal('fetch', fetchMock);
+    renderizar();
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-correta-1');
     const formulario = screen
       .getByRole('button', { name: 'Entrar' })
       .closest('form') as HTMLFormElement;
-    // Evita a navegação nativa do jsdom; só observamos se houve chamada à API.
-    formulario.addEventListener('submit', (e) => e.preventDefault());
 
-    fireEvent.submit(formulario);
+    // fireEvent devolve false quando o envio nativo (recarga da página) foi cancelado.
+    const naoCancelado = fireEvent.submit(formulario);
 
-    expect(fetchEspiao).not.toHaveBeenCalled();
+    expect(naoCancelado).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, opcoes] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${API}/auth/login`);
+    expect(opcoes.method).toBe('POST');
+    expect(opcoes.headers).toEqual({ 'Content-Type': 'application/json' });
+    expect(JSON.parse(opcoes.body as string)).toEqual({
+      email: 'ana@example.com',
+      senha: 'senha-correta-1',
+    });
   });
 });

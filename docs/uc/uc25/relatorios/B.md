@@ -128,3 +128,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `adp1-integracao.md` |
 
 **Limite:** quem usa o backend precisa definir `JWT_SECRET` no `.env` local antes de subir a API (o `.env` do desenvolvedor **não** foi alterado); o teste de falha do PostgreSQL real (503) só é provado com repositório que lança erro, não derrubando o banco.
+
+## F08 — o formulário envia os dados sem recarregar a página (frontend) (issue #169, PR #189)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dado formulário preenchido, quando enviado, então a API é chamada (`POST {VITE_API_BASE_URL}/auth/login`, JSON com e-mail e senha) sem recarregar a página. Teste `should send the form data without reloading the page (CA08)`; **substitui o CA08 do UC24** (ADR-0008, registrada antes de trocar o teste). O endereço da API nos testes é fixado em `test.env` do `vite.config.ts`, para o teste não depender do `.env` da máquina (a mutação com URL fixa é acusada). A `main` ainda não trata o resultado: nada acontece na tela com a resposta, a falha de rede aparece no console só como `TypeError: Failed to fetch`, sem o corpo do pedido nem a senha; alguém chega a esse estado, porque o formulário já está na `main` | |
+| RED | Tests  1 failed | 8 passed (9) | `f08-red.md` |
+| GREEN | Tests  9 passed (9); build e lint com saída 0 | `f08-green.md` |
+| Mutação | 6 quebras, 6 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f08-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  9 passed (9); | `f08-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f08-integracao.md` |
+
+**Limite:** o teste usa `fetch` simulado; a ligação com a API real só é provada na conferência final (etapa 5). A ADR-0008 está como Proposta (aplicada por delegação).
