@@ -6,7 +6,9 @@ import {
   RECONHECIMENTO_DE_USUARIO,
   type ReconhecimentoDeUsuario,
 } from '../identidade/publico/reconhecimento-de-usuario.js';
+import { AlterarPerfilEspecialista } from './aplicacao/alterar-perfil-especialista.js';
 import { CadastrarPerfilEspecialista } from './aplicacao/cadastrar-perfil-especialista.js';
+import { ConsultarPerfilEspecialista } from './aplicacao/consultar-perfil-especialista.js';
 import {
   PERFIS_ESPECIALISTA_REPOSITORIO,
   type PerfisEspecialistaRepositorio,
@@ -40,6 +42,18 @@ import { PerfisEspecialistaTypeOrmRepositorio } from './infra/perfis-especialist
         perfis: PerfisEspecialistaRepositorio,
       ) => new CadastrarPerfilEspecialista(reconhecimento, perfis),
       inject: [RECONHECIMENTO_DE_USUARIO, PERFIS_ESPECIALISTA_REPOSITORIO],
+    },
+    {
+      provide: ConsultarPerfilEspecialista,
+      useFactory: (perfis: PerfisEspecialistaRepositorio) =>
+        new ConsultarPerfilEspecialista(perfis),
+      inject: [PERFIS_ESPECIALISTA_REPOSITORIO],
+    },
+    {
+      provide: AlterarPerfilEspecialista,
+      useFactory: (perfis: PerfisEspecialistaRepositorio) =>
+        new AlterarPerfilEspecialista(perfis),
+      inject: [PERFIS_ESPECIALISTA_REPOSITORIO],
     },
   ],
 })

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { lerAmbienteDoBanco } from '../../src/config/ambiente.js';
 import { opcoesTypeOrm } from '../../src/database/opcoes-typeorm.js';
+import { PerfilEspecialista } from '../../src/oferta/dominio/perfil-especialista.js';
 import { RegistroDePerfilCorrompido } from '../../src/oferta/infra/perfil-especialista.mapper.js';
 import { PerfilEspecialistaOrmEntity } from '../../src/oferta/infra/perfil-especialista.orm-entity.js';
 import { PerfisEspecialistaTypeOrmRepositorio } from '../../src/oferta/infra/perfis-especialista.typeorm-repositorio.js';
@@ -56,6 +57,28 @@ describe('Contrato PerfisEspecialistaRepositorio — TypeORM/PostgreSQL', () => 
     await expect(
       repositorio().buscarPorUsuario(usuarioId),
     ).rejects.toBeInstanceOf(RegistroDePerfilCorrompido);
+  });
+
+  it('atualizar grava só descrição e especialidades: não sobrescreve uma situação alterada por fora (ADR-0001)', async () => {
+    const usuarioId = novoUsuarioId();
+    const perfil = PerfilEspecialista.cadastrar({
+      usuarioId,
+      descricao: 'Antes',
+      especialidades: ['Discovery'],
+      agora: new Date('2026-11-10T17:00:00.000Z'),
+    });
+    await repositorio().adicionar(perfil);
+    // Uma suspensão concorrente (UC18) muda a situação depois da leitura.
+    await banco.query(
+      `UPDATE oferta.perfis_especialista SET situacao = 'SUSPENSO' WHERE id = $1`,
+      [perfil.id],
+    );
+
+    await repositorio().atualizar(perfil.alterar({ descricao: 'Depois' }));
+
+    const lido = await repositorio().buscarPorId(perfil.id);
+    expect(lido?.descricao).toBe('Depois');
+    expect(lido?.situacao).toBe('SUSPENSO');
   });
 
   it('o banco recusa situação fora do CHECK, mesmo sem passar pelo domínio', async () => {

@@ -15,6 +15,16 @@ export interface PerfisEspecialistaRepositorio {
 
   /** O perfil do Usuário, ou null. */
   buscarPorUsuario(usuarioId: string): Promise<PerfilEspecialista | null>;
+
+  /** UC22: o perfil com este identificador, em qualquer situação, ou null. */
+  buscarPorId(id: string): Promise<PerfilEspecialista | null>;
+
+  /**
+   * UC23: grava a descrição e as especialidades do perfil já registrado, numa
+   * única operação (tudo ou nada). Não altera situação, dono nem data. Falha
+   * com PerfilNaoEncontrado se o perfil não existir; nunca cria um perfil.
+   */
+  atualizar(perfil: PerfilEspecialista): Promise<void>;
 }
 
 export const PERFIS_ESPECIALISTA_REPOSITORIO = Symbol(
