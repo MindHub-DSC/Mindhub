@@ -44,4 +44,36 @@ describe('UC25 — Entrar com e-mail e senha', () => {
       expect(cenario.emitidos).toEqual([]);
     },
   );
+
+  // F03
+  it.each([
+    ['e-mail com 255 caracteres', `${'a'.repeat(243)}@example.com`, 'senha-1'],
+    ['senha com 129 caracteres', 'ana@example.com', 'x'.repeat(129)],
+  ])(
+    'should reject the login when a field exceeds the limit (CA03): %s',
+    async (_caso, email, senha) => {
+      const cenario = criarCenarioDeLogin();
+      cenario.cadastrar({ email: 'ana@example.com', senha: 'senha-1' });
+
+      await expect(
+        cenario.servico.executar({ email, senha }),
+      ).rejects.toBeInstanceOf(DadosDeLoginInvalidos);
+
+      expect(cenario.buscas).toEqual([]);
+      expect(cenario.hash.conferidos).toEqual([]);
+    },
+  );
+
+  // F03, caracterização: o limite é inclusivo (254 e 128 ainda passam)
+  it('should accept the login when the fields are exactly at the limit (CA03, characterization)', async () => {
+    const cenario = criarCenarioDeLogin();
+    const email = `${'a'.repeat(242)}@example.com`;
+    const senha = 'x'.repeat(128);
+    expect(email).toHaveLength(254);
+    const pessoa = cenario.cadastrar({ email, senha });
+
+    const resultado = await cenario.servico.executar({ email, senha });
+
+    expect(resultado.usuario.id).toBe(pessoa.id);
+  });
 });
