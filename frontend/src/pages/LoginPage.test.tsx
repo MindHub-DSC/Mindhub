@@ -131,4 +131,35 @@ describe('LoginPage', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+
+  // UC25, F10 (também fecha a lacuna da F15: a recusa não navega)
+  it('should show the invalid credentials warning when the login is refused (CA10)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        respostaJson(401, {
+          statusCode: 401,
+          message: 'E-mail ou senha inválidos.',
+        }),
+      ),
+    );
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<p>Área do dashboard</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-errada-2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'E-mail ou senha inválidos.',
+    );
+    expect(screen.queryByText('Área do dashboard')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+  });
 });
