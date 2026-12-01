@@ -200,4 +200,30 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(botao).toBeEnabled();
   });
+
+  // UC25, F12
+  it('should clear the previous warning on a new submit (CA12)', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(respostaJson(401))
+      .mockReturnValueOnce(new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', fetchMock);
+    renderizar();
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-errada-2');
+    const formulario = screen
+      .getByRole('button', { name: 'Entrar' })
+      .closest('form') as HTMLFormElement;
+    fireEvent.submit(formulario);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'E-mail ou senha inválidos.',
+    );
+
+    fireEvent.submit(formulario);
+
+    await waitFor(() =>
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

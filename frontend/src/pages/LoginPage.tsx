@@ -12,6 +12,8 @@ export function LoginPage() {
     // Impede o envio nativo, que recarregaria a página.
     evento.preventDefault();
     if (enviando) return;
+    // Um novo envio começa sem o aviso do envio anterior.
+    setAviso(null);
     const dados = new FormData(evento.currentTarget);
     const email = String(dados.get('email') ?? '');
     const senha = String(dados.get('senha') ?? '');
