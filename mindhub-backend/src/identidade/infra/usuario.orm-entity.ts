@@ -17,4 +17,8 @@ export class UsuarioOrmEntity {
   /** Já normalizado (aparado e minúsculo); a restrição única garante o UC01. */
   @Column({ type: 'varchar', length: 254 })
   email: string;
+
+  /** Hash scrypt da senha (RN05). Nulo nos usuários anteriores ao UC25 (RN06). */
+  @Column({ name: 'senha_hash', type: 'varchar', length: 255, nullable: true })
+  senhaHash: string | null;
 }

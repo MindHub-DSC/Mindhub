@@ -36,7 +36,11 @@ describe('UC22 e UC23 — Consultar e Alterar Perfil de Especialista (E2E, Postg
   }> {
     const usuario = await request(app.getHttpServer())
       .post('/usuarios')
-      .send({ nome: 'Ana', email: `e2e-${randomUUID()}@exemplo.test` })
+      .send({
+        nome: 'Ana',
+        email: `e2e-${randomUUID()}@exemplo.test`,
+        senha: 'senha-de-teste-1',
+      })
       .expect(201);
     const usuarioId = (usuario.body as { id: string }).id;
     usuariosDoTeste.push(usuarioId);

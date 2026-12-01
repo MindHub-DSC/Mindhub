@@ -33,7 +33,11 @@ describe('UC02 — Cadastrar Perfil de Especialista (E2E, PostgreSQL)', () => {
   async function prepararUsuario(): Promise<string> {
     const resposta = await request(app.getHttpServer())
       .post('/usuarios')
-      .send({ nome: 'Ana', email: `e2e-${randomUUID()}@exemplo.test` })
+      .send({
+        nome: 'Ana',
+        email: `e2e-${randomUUID()}@exemplo.test`,
+        senha: 'senha-de-teste-1',
+      })
       .expect(201);
     usuariosDoTeste.push(resposta.body.id);
     return resposta.body.id;

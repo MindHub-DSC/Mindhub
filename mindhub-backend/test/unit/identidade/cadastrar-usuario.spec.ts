@@ -39,7 +39,10 @@ describe('Cadastrar usuário com senha (PRE-1)', () => {
 
   it.each([
     ['sem senha', { nome: 'Ana', email: 'ana@example.com' }],
-    ['senha curta', { nome: 'Ana', email: 'ana@example.com', senha: '1234567' }],
+    [
+      'senha curta',
+      { nome: 'Ana', email: 'ana@example.com', senha: '1234567' },
+    ],
     [
       'senha longa',
       { nome: 'Ana', email: 'ana@example.com', senha: 'x'.repeat(129) },

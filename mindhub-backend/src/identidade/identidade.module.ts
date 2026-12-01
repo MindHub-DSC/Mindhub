@@ -3,6 +3,8 @@ import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { CadastrarUsuario } from './aplicacao/cadastrar-usuario.js';
 import { ReconhecerUsuario } from './aplicacao/reconhecer-usuario.js';
+import { HASH_DE_SENHA, type HashDeSenha } from './dominio/hash-de-senha.js';
+import { ScryptHashDeSenha } from './infra/scrypt-hash-de-senha.js';
 import {
   USUARIOS_REPOSITORIO,
   type UsuariosRepositorio,
@@ -26,11 +28,12 @@ import { RECONHECIMENTO_DE_USUARIO } from './publico/reconhecimento-de-usuario.j
         new UsuariosTypeOrmRepositorio(orm),
       inject: [getRepositoryToken(UsuarioOrmEntity)],
     },
+    { provide: HASH_DE_SENHA, useFactory: () => new ScryptHashDeSenha() },
     {
       provide: CadastrarUsuario,
-      useFactory: (usuarios: UsuariosRepositorio) =>
-        new CadastrarUsuario(usuarios),
-      inject: [USUARIOS_REPOSITORIO],
+      useFactory: (usuarios: UsuariosRepositorio, hash: HashDeSenha) =>
+        new CadastrarUsuario(usuarios, hash),
+      inject: [USUARIOS_REPOSITORIO, HASH_DE_SENHA],
     },
     {
       provide: RECONHECIMENTO_DE_USUARIO,

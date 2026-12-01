@@ -40,6 +40,7 @@ describe('UC01 — Cadastrar usuário (E2E, PostgreSQL)', () => {
     const resposta = await postarUsuario({
       nome: '  Ana  ',
       email: `  ${email.toUpperCase()}  `,
+      senha: 'senha-de-teste-1',
     });
 
     expect(resposta.status).toBe(201);
@@ -49,21 +50,28 @@ describe('UC01 — Cadastrar usuário (E2E, PostgreSQL)', () => {
       email,
     });
     const linhas = await banco.query(
-      'SELECT nome, email FROM identidade.usuarios WHERE id = $1',
+      'SELECT nome, email, senha_hash FROM identidade.usuarios WHERE id = $1',
       [resposta.body.id],
     );
-    expect(linhas).toEqual([{ nome: 'Ana', email }]);
+    expect(linhas).toEqual([
+      { nome: 'Ana', email, senha_hash: expect.stringMatching(/^scrypt\$/) },
+    ]);
+    expect(JSON.stringify(linhas)).not.toContain('senha-de-teste-1');
+    expect(JSON.stringify(resposta.body)).not.toContain('senha');
   });
 
   it('impede repetir o email de um usuário já cadastrado (409)', async () => {
     const email = emailUnico();
-    await postarUsuario({ nome: 'Ana', email }).then((r) =>
-      expect(r.status).toBe(201),
-    );
+    await postarUsuario({
+      nome: 'Ana',
+      email,
+      senha: 'senha-de-teste-1',
+    }).then((r) => expect(r.status).toBe(201));
 
     const repetido = await postarUsuario({
       nome: 'Outra pessoa',
       email: email.toUpperCase(),
+      senha: 'senha-de-teste-2',
     });
 
     expect(repetido.status).toBe(409);
@@ -76,9 +84,16 @@ describe('UC01 — Cadastrar usuário (E2E, PostgreSQL)', () => {
   });
 
   it.each([
-    { nome: ' ', email: 'ana@example.com' },
-    { nome: 'Ana', email: 'invalido' },
-    { nome: 'Ana', email: 'ana@example.com', papel: 'ADMINISTRADOR' },
+    { nome: ' ', email: 'ana@example.com', senha: 'senha-de-teste-1' },
+    { nome: 'Ana', email: 'invalido', senha: 'senha-de-teste-1' },
+    { nome: 'Ana', email: 'ana@example.com' },
+    { nome: 'Ana', email: 'ana@example.com', senha: 'curta' },
+    {
+      nome: 'Ana',
+      email: 'ana@example.com',
+      senha: 'senha-de-teste-1',
+      papel: 'ADMINISTRADOR',
+    },
   ])('recusa dados inválidos: %j', async (dados) => {
     expect((await postarUsuario(dados)).status).toBe(400);
   });
