@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../api/apiClient';
 
 export function LoginPage() {
+  const navegar = useNavigate();
+
   async function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     // Impede o envio nativo, que recarregaria a página.
     evento.preventDefault();
@@ -15,6 +17,8 @@ export function LoginPage() {
         senha: dados.get('senha'),
       }),
     });
+    // P4: o sucesso leva ao dashboard; a credencial não é guardada.
+    if (resposta.ok) navegar('/dashboard');
   }
 
   return (
