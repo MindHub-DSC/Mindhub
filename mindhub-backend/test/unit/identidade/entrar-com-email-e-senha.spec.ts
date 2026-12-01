@@ -100,4 +100,30 @@ describe('UC25 — Entrar com e-mail e senha', () => {
     ]);
     expect(cenario.emitidos).toEqual([]);
   });
+
+  // F05
+  it('should reject with the same error when the email is unknown (CA05)', async () => {
+    const cenario = criarCenarioDeLogin();
+    cenario.cadastrar({ email: 'ana@example.com', senha: 'senha-correta-1' });
+
+    const porSenhaErrada = await cenario.servico
+      .executar({ email: 'ana@example.com', senha: 'senha-errada-2' })
+      .catch((erro: unknown) => erro);
+    cenario.hash.conferidos.length = 0;
+    const porEmailInexistente = await cenario.servico
+      .executar({ email: 'ninguem@example.com', senha: 'qualquer-senha-3' })
+      .catch((erro: unknown) => erro);
+
+    expect(porEmailInexistente).toBeInstanceOf(CredenciaisInvalidas);
+    expect((porEmailInexistente as Error).message).toBe(
+      (porSenhaErrada as Error).message,
+    );
+    expect((porEmailInexistente as Error).name).toBe(
+      (porSenhaErrada as Error).name,
+    );
+    // RN02: uma senha é conferida mesmo sem usuário, para não revelar pelo tempo.
+    expect(cenario.hash.conferidos).toHaveLength(1);
+    expect(cenario.hash.conferidos[0]?.senha).toBe('qualquer-senha-3');
+    expect(cenario.emitidos).toEqual([]);
+  });
 });
