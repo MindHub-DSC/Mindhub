@@ -171,3 +171,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f09-integracao.md` |
 
 **Limite:** o `trim` do e-mail é um **mutante equivalente** no DOM: o campo `type=email` já descarta espaços nas pontas, então a quebra não é acusada (`f09-equivalente.md`); o `trim` fica como proteção extra e não tem teste que o isole.
+
+## F10 — a recusa mostra o aviso de e-mail ou senha inválidos (frontend) (issue #171, PR #193)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | dada a recusa (401), então a tela mostra `E-mail ou senha inválidos.` e **não** navega. Teste `should show the invalid credentials warning when the login is refused (CA10)`. Fecha a lacuna de mutação da F15: a quebra "navegar mesmo com recusa" agora é acusada. A `main` ainda não tratava outra falha (F13), nem o botão bloqueado (F11) e o aviso que fica no novo envio (F12) | |
+| RED | Tests  1 failed | 13 passed (14) | `f10-red.md` |
+| GREEN | Tests  14 passed (14); build e lint com saída 0 | `f10-green.md` |
+| Mutação | 4 quebras, 4 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f10-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  14 passed (14); | `f10-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `f10-integracao.md` |
+
+**Limite:** o texto do aviso é fixo na tela; não vem do corpo da resposta da API.
