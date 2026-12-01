@@ -8,6 +8,7 @@ export const UsuarioMapper = {
     registro.id = usuario.id;
     registro.nome = usuario.nome;
     registro.email = usuario.email;
+    registro.senhaHash = usuario.senhaHash;
     return registro;
   },
 
@@ -16,6 +17,7 @@ export const UsuarioMapper = {
       id: registro.id,
       nome: registro.nome,
       email: registro.email,
+      senhaHash: registro.senhaHash,
     });
   },
 };

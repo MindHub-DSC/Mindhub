@@ -32,7 +32,11 @@ describe('Usuários (C1) — TypeORM/PostgreSQL', () => {
   });
 
   function novoUsuario(email = `int-${randomUUID()}@exemplo.test`) {
-    const usuario = Usuario.cadastrar({ nome: 'Ana', email });
+    const usuario = Usuario.cadastrar({
+      nome: 'Ana',
+      email,
+      senhaHash: 'scrypt$16384$8$5$c2Fs$Y2hhdmU=',
+    });
     usuariosDoTeste.push(usuario.id);
     return usuario;
   }
