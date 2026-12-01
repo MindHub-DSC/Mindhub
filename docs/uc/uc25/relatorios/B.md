@@ -50,7 +50,7 @@
 | Etapa | Resultado | Prova |
 |---|---|---|
 | Antes | dado e-mail com mais de 254 caracteres ou senha com mais de 128, então é recusado sem consultar. Testes `should reject the login when a field exceeds the limit (CA03)` e a caracterização do limite inclusivo (254 e 128 passam, **passa de primeira**, validada por mutação). A `main` ainda aceitava qualquer senha; sem rota, ninguém chega | |
-| RED | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | `f03-red.md` |
+| RED | Tests  2 failed | 5 passed (7) | `f03-red.md` |
 | GREEN | Tests  120 passed (120); build e lint com saída 0 | `f03-green.md` |
 | Mutação | 4 quebras, 4 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `f03-mutacao.md` |
 | Cópia limpa, sem `.env` | build, lint e testes: Tests  120 passed (120);Tests  50 passed (50); | `f03-copia-limpa.md` |

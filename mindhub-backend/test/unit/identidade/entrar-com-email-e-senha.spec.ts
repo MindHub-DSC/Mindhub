@@ -1,4 +1,7 @@
-import { DadosDeLoginInvalidos } from '../../../src/identidade/dominio/erros-de-login.js';
+import {
+  CredenciaisInvalidas,
+  DadosDeLoginInvalidos,
+} from '../../../src/identidade/dominio/erros-de-login.js';
 import { criarCenarioDeLogin } from '../../support/cenario-de-login.js';
 
 /** UC25 — Entrar com e-mail e senha (núcleo, repositório em memória). */
@@ -75,5 +78,26 @@ describe('UC25 — Entrar com e-mail e senha', () => {
     const resultado = await cenario.servico.executar({ email, senha });
 
     expect(resultado.usuario.id).toBe(pessoa.id);
+  });
+
+  // F04
+  it('should reject the login when the password is wrong (CA04)', async () => {
+    const cenario = criarCenarioDeLogin();
+    const ana = cenario.cadastrar({
+      email: 'ana@example.com',
+      senha: 'senha-correta-1',
+    });
+
+    await expect(
+      cenario.servico.executar({
+        email: 'ana@example.com',
+        senha: 'senha-errada-2',
+      }),
+    ).rejects.toBeInstanceOf(CredenciaisInvalidas);
+
+    expect(cenario.hash.conferidos).toEqual([
+      { senha: 'senha-errada-2', hash: ana.senhaHash },
+    ]);
+    expect(cenario.emitidos).toEqual([]);
   });
 });
