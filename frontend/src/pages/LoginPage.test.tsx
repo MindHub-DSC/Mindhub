@@ -106,4 +106,29 @@ describe('LoginPage', () => {
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
   });
+
+  // UC25, F09
+  it.each([
+    ['e-mail vazio', '', 'senha-correta-1'],
+    ['e-mail só com espaços', '   ', 'senha-correta-1'],
+    ['senha vazia', 'ana@example.com', ''],
+  ])(
+    'should warn and send nothing when a field is empty (CA09): %s',
+    async (_caso, email, senha) => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      renderizar();
+      if (email) await userEvent.type(screen.getByLabelText('E-mail'), email);
+      if (senha) await userEvent.type(screen.getByLabelText('Senha'), senha);
+
+      fireEvent.submit(
+        screen.getByRole('button', { name: 'Entrar' }).closest('form')!,
+      );
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Informe e-mail e senha.',
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 });
