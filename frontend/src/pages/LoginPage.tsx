@@ -6,10 +6,12 @@ import { API_BASE_URL } from '../api/apiClient';
 export function LoginPage() {
   const navegar = useNavigate();
   const [aviso, setAviso] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
 
   async function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     // Impede o envio nativo, que recarregaria a página.
     evento.preventDefault();
+    if (enviando) return;
     const dados = new FormData(evento.currentTarget);
     const email = String(dados.get('email') ?? '');
     const senha = String(dados.get('senha') ?? '');
@@ -17,16 +19,21 @@ export function LoginPage() {
       setAviso('Informe e-mail e senha.');
       return;
     }
-    const resposta = await fetch(`${API_BASE_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, senha }),
-    });
-    // P4: o sucesso leva ao dashboard; a credencial não é guardada.
-    if (resposta.ok) {
-      navegar('/dashboard');
-    } else if (resposta.status === 401) {
-      setAviso('E-mail ou senha inválidos.');
+    setEnviando(true);
+    try {
+      const resposta = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha }),
+      });
+      // P4: o sucesso leva ao dashboard; a credencial não é guardada.
+      if (resposta.ok) {
+        navegar('/dashboard');
+      } else if (resposta.status === 401) {
+        setAviso('E-mail ou senha inválidos.');
+      }
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -45,7 +52,9 @@ export function LoginPage() {
             <input type="password" name="senha" placeholder="Sua senha" />
           </label>
           {aviso && <p role="alert">{aviso}</p>}
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={enviando}>
+            Entrar
+          </button>
         </form>
       </section>
     </main>
