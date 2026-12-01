@@ -241,3 +241,17 @@
 | Integração da `main` | verificação em cópia limpa depois do merge | `f14-integracao.md` |
 
 **Limite:** o prazo é de 10 s fixo (P7) e usa o relógio simulado; o comportamento em um navegador real e contra a API real é a etapa 5.
+
+## ADP-2 — CORS para a tela chamar a API (não é fatia) (issue #176, PR #198)
+
+| Etapa | Resultado | Prova |
+|---|---|---|
+| Antes | a conferência de ligação real, feita só **depois** da última fatia de tela (deveria ter sido logo depois da F08), mostrou que o pré-voo `OPTIONS /auth/login` do navegador recebia 404 e nenhum cabeçalho CORS (`adp2-diagnostico-cors.md`): a tela em `http://localhost:5173` não conseguiria chamar a API. `configurarApp` passa a habilitar CORS para as origens de `CORS_ORIGINS` (padrão `http://localhost:5173`; `.env.example` atualizado) e é usada pelo `main.ts` e pelos testes. A `main` ainda não tinha a conferência ponta a ponta no navegador | |
+| RED | Tests  3 failed | 1 passed (4) | `adp2-red.md` |
+| GREEN | Tests  138 passed (138); build e lint com saída 0 | `adp2-green.md` |
+| Mutação | 5 quebras, 5 acusadas pelo teste; `git diff --exit-code -- src` = 0 depois de cada restauração | `adp2-mutacao.md` |
+| Cópia limpa, sem `.env` | build, lint e testes: Tests  138 passed (138);Tests  54 passed (54); | `adp2-copia-limpa.md` |
+| Refatoração | sem refatoração | |
+| Integração da `main` | verificação em cópia limpa depois do merge | `adp2-integracao.md` |
+
+**Limite:** o CORS não substitui autenticação; só autoriza a origem do navegador. O `.env` local de quem desenvolve não foi alterado (o padrão cobre o Vite em `localhost:5173`).
