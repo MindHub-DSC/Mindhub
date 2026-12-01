@@ -93,3 +93,19 @@ Em `docs/casos-de-uso.md` §UC04:
  | FE-01 | Critério fora do formato | Recusado na fronteira |
 +| FE-02 | Falha ao consultar o armazenamento [PROP] | Resposta genérica de indisponibilidade, sem detalhes internos |
 ```
+
+## 8. Decisões confirmadas pelo estudante (01/12/2026)
+
+Resposta "ok" às propostas de P1 a P9 e autorização do ajuste do §7 (aplicado em `docs/casos-de-uso.md`: POS-03 e FE-02, ambos marcados `[PROP]`), do versionamento e do push/PR.
+
+| # | Decisão |
+| --- | --- |
+| P1 | Primeira entrega: listar Serviços sem critério (FA-02) |
+| P2 | Listagem pública, sem autenticação |
+| P3 | Serviços de perfis `SUSPENSO` não aparecem (RN01 como filtro) |
+| P4 | `page` padrão 1, `limit` padrão 20, teto 100 |
+| P5 | Lista vazia: `200` com lista vazia |
+| P6 | Ordem de registro (`ordem`), sem ranking |
+| P7 | Campos: `id`, `perfilId`, `titulo`, `descricao`, `modeloContratacao`, `condicoes`; sem `situacao`, `publicadoEm` nem `ordem` |
+| P8 | Rota `GET /servicos` |
+| P9 | Remoção de Serviço fora de escopo |
