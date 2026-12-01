@@ -187,4 +187,17 @@ describe('LoginPage', () => {
 
     await waitFor(() => expect(botao).toBeEnabled());
   });
+
+  // UC25, F11, caracterização: passou de primeira; achada pela mutação (o botão
+  // não pode ficar preso quando o envio é recusado antes de sair da tela).
+  it('should keep the button enabled when the form is refused before sending (CA11, characterization)', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    renderizar();
+    const botao = screen.getByRole('button', { name: 'Entrar' });
+
+    fireEvent.submit(botao.closest('form') as HTMLFormElement);
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(botao).toBeEnabled();
+  });
 });

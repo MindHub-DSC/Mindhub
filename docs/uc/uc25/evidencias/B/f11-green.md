@@ -2,11 +2,11 @@
 
 > Remoções declaradas: códigos de cor do terminal; caminhos da máquina trocados por `<REPO>`, `<TEMP>` e `<HOME>`; senha de teste do banco temporário trocada por `<SENHA-DE-TESTE>`. Saída limitada às últimas 70 linhas.
 
-## GREEN da F11: testes
+## GREEN da F11: testes (com a caracterização)
 
 - Comando: `pnpm test`
-- Data e hora (UTC): 2026-12-01T19:23:31Z
-- Commit de base: f133607
+- Data e hora (UTC): 2026-12-01T19:24:21Z
+- Commit de base: ad4dab1
 - Ambiente: Node v24.19.0, pnpm 12.9.1, PostgreSQL temporário (contêiner) em porta livre
 - Código de saída: 0
 
@@ -17,16 +17,16 @@ $ vitest run
 
 
  Test Files  3 passed (3)
-      Tests  15 passed (15)
-   Start at  16:23:26
-   Duration  4.34s (tests 49%, environment 36%, setup 10%, import 3%, transform 1%, worker 1%)
+      Tests  16 passed (16)
+   Start at  16:24:16
+   Duration  4.84s (tests 48%, environment 32%, setup 14%, import 4%, transform 2%, worker 1%)
 ```
 
 ## GREEN da F11: build
 
 - Comando: `pnpm build`
-- Data e hora (UTC): 2026-12-01T19:23:33Z
-- Commit de base: f133607
+- Data e hora (UTC): 2026-12-01T19:24:22Z
+- Commit de base: ad4dab1
 - Ambiente: Node v24.19.0, pnpm 12.9.1, PostgreSQL temporário (contêiner) em porta livre
 - Código de saída: 0
 
@@ -41,14 +41,14 @@ dist/index.html                   0.47 kB │ gzip:  0.30 kB
 dist/assets/index-D5o-LcyO.css    0.63 kB │ gzip:  0.36 kB
 dist/assets/index-BrwCKaWE.js   260.06 kB │ gzip: 82.76 kB
 
-✓ built in 187ms
+✓ built in 143ms
 ```
 
 ## GREEN da F11: lint
 
 - Comando: `pnpm lint`
-- Data e hora (UTC): 2026-12-01T19:23:34Z
-- Commit de base: f133607
+- Data e hora (UTC): 2026-12-01T19:24:23Z
+- Commit de base: ad4dab1
 - Ambiente: Node v24.19.0, pnpm 12.9.1, PostgreSQL temporário (contêiner) em porta livre
 - Código de saída: 0
 
