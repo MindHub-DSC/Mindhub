@@ -1,0 +1,14 @@
+# UC04 (recorte "listar Serviços") — GET /servicos, requisições do ciclo de desenvolvimento.
+# Os .http NÃO fazem asserção: compare o status com o esperado do título.
+# Somente leitura: nenhuma requisição grava dados.
+# Decisões: P4 (page=1, limit=20, teto 100), P5 (lista vazia é 200), P6 (ordem de registro).
+@baseUrl = http://localhost:3000
+
+### Listagem padrão → esperado: 200 OK, { items, page: 1, limit: 20, total }
+GET {{baseUrl}}/servicos
+
+### Página e tamanho informados → esperado: 200 OK, page 2 e limit 5 na resposta
+GET {{baseUrl}}/servicos?page=2&limit=5
+
+### Teto de itens por página → esperado: 200 OK com limit 100
+GET {{baseUrl}}/servicos?limit=100

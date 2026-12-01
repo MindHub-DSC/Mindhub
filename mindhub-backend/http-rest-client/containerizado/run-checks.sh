@@ -66,6 +66,29 @@ resp="$(post_json /servicos "{\"usuarioId\":\"$usuario_id\",\"titulo\":\"Servico
 check "publicar Reserva Direta válida" 201 "$(printf '%s' "$resp" | tail -n1)"
 servico_id="$(printf '%s' "$resp" | head -n1 | campo_id)"
 
+echo "== 4b. UC04: GET /servicos (somente leitura) =="
+pagina="$(curl -s -w '\n%{http_code}' "$BASE/servicos")"
+corpo="$(printf '%s' "$pagina" | head -n1)"
+check "listagem padrão" 200 "$(printf '%s' "$pagina" | tail -n1)"
+check "itens sem campos internos (situacao, publicadoEm, ordem)" 0 \
+  "$(printf '%s' "$corpo" | grep -o '"situacao"\|"publicadoEm"\|"ordem"' | wc -l | tr -d ' ')"
+total="$(printf '%s' "$corpo" | sed -n 's/.*"total":\([0-9]*\).*/\1/p')"
+if [ -n "$total" ] && [ -n "$servico_id" ]; then
+  # Ordem de registro: o serviço recém-criado está na última página.
+  ultima=$(((total + 99) / 100))
+  achou=nao
+  case "$(curl -s "$BASE/servicos?page=$ultima&limit=100")" in *"$servico_id"*) achou=sim ;; esac
+  check "serviço recém-publicado aparece na listagem" sim "$achou"
+else
+  check "serviço recém-publicado aparece na listagem (sem total ou identificador)" sim "indisponível"
+fi
+case "$(curl -s "$BASE/servicos?page=100000000")" in *'"items":[]'*) vazio=sim ;; *) vazio=nao ;; esac
+check "página além do fim devolve items vazio" sim "$vazio"
+check "page=0" 400 "$(status "$BASE/servicos?page=0")"
+check "limit acima do teto" 400 "$(status "$BASE/servicos?limit=101")"
+check "page não numérico" 400 "$(status "$BASE/servicos?page=abc")"
+check "parâmetro não previsto" 400 "$(status "$BASE/servicos?foo=1")"
+
 echo "== 5. Recursos de apoio sem seed =="
 check "perfil: usuarioId malformado" 400 \
   "$(post_json /especialistas '{"usuarioId":"nao-e-uuid","descricao":"x","especialidades":[]}' | tail -n1)"
