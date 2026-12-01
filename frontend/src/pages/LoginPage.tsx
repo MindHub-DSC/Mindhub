@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../api/apiClient';
 
+const PRAZO_DE_ESPERA_EM_MS = 10_000;
 const AVISO_INDISPONIVEL = 'Serviço indisponível. Tente novamente em instantes.';
 
 export function LoginPage() {
@@ -24,11 +25,15 @@ export function LoginPage() {
       return;
     }
     setEnviando(true);
+    // F14: sem resposta no prazo, a espera termina (a requisição é cancelada).
+    const controle = new AbortController();
+    const prazo = setTimeout(() => controle.abort(), PRAZO_DE_ESPERA_EM_MS);
     try {
       const resposta = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, senha }),
+        signal: controle.signal,
       });
       // P4: o sucesso leva ao dashboard; a credencial não é guardada.
       if (resposta.ok) {
@@ -42,6 +47,7 @@ export function LoginPage() {
       // Falha de rede: o aviso não traz a causa nem os dados do pedido.
       setAviso(AVISO_INDISPONIVEL);
     } finally {
+      clearTimeout(prazo);
       setEnviando(false);
     }
   }

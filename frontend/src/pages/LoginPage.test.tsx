@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { LoginPage } from './LoginPage';
 
 /** Endereço da API nos testes: vem de `test.env` em vite.config.ts. */
@@ -248,4 +248,82 @@ describe('LoginPage', () => {
       expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
     },
   );
+
+  // UC25, F14. Forma da prova (decidida antes): relógio simulado e um fetch
+  // que só termina quando o AbortSignal é acionado.
+  describe('prazo de espera de 10 segundos', () => {
+    let sinais: AbortSignal[];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      sinais = [];
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function preencherEEnviar(
+      resposta: (sinal: AbortSignal) => Promise<Response>,
+    ) {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((_url: string, opcoes: RequestInit) => {
+          const sinal = opcoes.signal as AbortSignal;
+          sinais.push(sinal);
+          return resposta(sinal);
+        }),
+      );
+      renderizar();
+      fireEvent.change(screen.getByLabelText('E-mail'), {
+        target: { value: 'ana@example.com' },
+      });
+      fireEvent.change(screen.getByLabelText('Senha'), {
+        target: { value: 'senha-correta-1' },
+      });
+      fireEvent.submit(
+        screen.getByRole('button', { name: 'Entrar' }).closest('form')!,
+      );
+    }
+
+    const semResposta = (sinal: AbortSignal) =>
+      new Promise<Response>((_resolver, rejeitar) => {
+        sinal.addEventListener('abort', () =>
+          rejeitar(new DOMException('Aborted', 'AbortError')),
+        );
+      });
+
+    it('should end the wait and warn when there is no response in time (CA14)', async () => {
+      preencherEEnviar(semResposta);
+      const botao = screen.getByRole('button', { name: 'Entrar' });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(9_999);
+      });
+      // Ainda dentro do prazo: espera em andamento, sem aviso.
+      expect(botao).toBeDisabled();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Serviço indisponível. Tente novamente em instantes.',
+      );
+      expect(botao).toBeEnabled();
+      expect(sinais[0]?.aborted).toBe(true);
+    });
+
+    it('should not cancel a request that answered in time (CA14, characterization)', async () => {
+      preencherEEnviar(() => Promise.resolve(respostaJson(401)));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+
+      expect(sinais[0]?.aborted).toBe(false);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'E-mail ou senha inválidos.',
+      );
+    });
+  });
 });
