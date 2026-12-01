@@ -3,7 +3,7 @@ import {
   traduzirFalhaDeConexao,
   violouRestricaoUnica,
 } from '../../compartilhado/infra/erros-de-banco.js';
-import { PerfilJaExistente } from '../dominio/erros.js';
+import { PerfilJaExistente, PerfilNaoEncontrado } from '../dominio/erros.js';
 import type { PerfilEspecialista } from '../dominio/perfil-especialista.js';
 import type { PerfisEspecialistaRepositorio } from '../dominio/perfis-especialista.repositorio.js';
 import { PerfilEspecialistaMapper } from './perfil-especialista.mapper.js';
@@ -40,5 +40,37 @@ export class PerfisEspecialistaTypeOrmRepositorio implements PerfisEspecialistaR
       throw traduzirFalhaDeConexao(erro);
     }
     return registro ? PerfilEspecialistaMapper.paraDominio(registro) : null;
+  }
+
+  async buscarPorId(id: string): Promise<PerfilEspecialista | null> {
+    let registro: PerfilEspecialistaOrmEntity | null;
+    try {
+      registro = await this.orm.findOneBy({ id });
+    } catch (erro) {
+      throw traduzirFalhaDeConexao(erro);
+    }
+    return registro ? PerfilEspecialistaMapper.paraDominio(registro) : null;
+  }
+
+  async atualizar(perfil: PerfilEspecialista): Promise<void> {
+    const registro = PerfilEspecialistaMapper.paraOrm(perfil);
+    let afetadas: number | undefined;
+    try {
+      // Uma única instrução UPDATE (tudo ou nada) que só toca as colunas
+      // alteráveis: situacao, usuario_id e criado_em ficam como estão.
+      const resultado = await this.orm.update(
+        { id: registro.id },
+        {
+          descricao: registro.descricao,
+          especialidades: registro.especialidades,
+        },
+      );
+      afetadas = resultado.affected;
+    } catch (erro) {
+      throw traduzirFalhaDeConexao(erro);
+    }
+    if (!afetadas) {
+      throw new PerfilNaoEncontrado();
+    }
   }
 }

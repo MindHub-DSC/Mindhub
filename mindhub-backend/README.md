@@ -7,6 +7,8 @@ Backend NestJS 12 da Mindhub, com PostgreSQL (Docker Compose) e TypeORM.
 | `GET /` | Prova de vida (template do NestJS) | Responde `Hello World!`; não é comportamento de negócio |
 | `POST /usuarios` | **UC01 — Cadastrar Usuário** | Implementado, grava no PostgreSQL |
 | `POST /especialistas` | **UC02 — Cadastrar Perfil de Especialista** (primeiro slice) | Implementado, grava no PostgreSQL |
+| `GET /especialistas/:id` | **UC22 — Consultar Perfil de Especialista** (proposto) | Implementado; testado com PostgreSQL (integração e e2e) |
+| `PATCH /especialistas/:id` | **UC23 — Alterar Perfil de Especialista** (proposto) | Implementado; testado com PostgreSQL (integração e e2e) |
 
 Especificação do UC02: [`docs/trabalhos/trabalho5.md` §6.1](../docs/trabalhos/trabalho5.md) ·
 Issue: [#1](https://github.com/MindHub-DSC/Mindhub/issues/1).
@@ -144,6 +146,26 @@ pnpm db:stop                # = docker compose stop (mantém container e dados)
 **Limitação (decisão D1):** não existe autenticação. O `usuarioId` vem no corpo, então
 qualquer cliente pode cadastrar um perfil para outro usuário. Use só em desenvolvimento.
 
+## UC22 e UC23: GET e PATCH /especialistas/:id
+
+Especificações: [`docs/planejamento/uc22/`](../docs/planejamento/uc22/) e
+[`docs/planejamento/uc23/`](../docs/planejamento/uc23/) (propostas; ainda sem confirmação do estudante).
+
+| Situação | Status | Quem decide |
+| --- | --- | --- |
+| `GET`: perfil existente | **200** com `id`, `usuarioId`, `descricao`, `especialidades`, `situacao`, `criadoEm` (também se `SUSPENSO`) | Caso de uso + repositório |
+| `PATCH` `{ descricao?, especialidades? }` válido | **200** com o perfil atualizado (os mesmos seis campos) | Domínio (`PerfilEspecialista.alterar`) |
+| `:id` que não é UUID | **400** | Fronteira (pipe de schema) |
+| Perfil inexistente | **404** `Perfil de especialista não encontrado.` | Caso de uso |
+| `PATCH` com valor inválido (mesmas regras do cadastro) ou corpo vazio | **400** | Domínio |
+| `PATCH` com atributo não alterável (`id`, `usuarioId`, `situacao`, `criadoEm`) ou desconhecido | **400** | Fronteira (schema estrito) |
+| Banco indisponível | **503**, mensagem genérica | Infraestrutura |
+
+`especialidades` enviada **substitui** a lista inteira. Em alterações simultâneas vale a última gravação
+([ADR-0001](../docs/adr/0001-concorrencia-na-alteracao-de-perfil.md)).
+**Limitação:** sem autenticação, qualquer cliente que conheça o `id` consulta e altera o perfil
+([ADR-0002](../docs/adr/0002-consulta-e-alteracao-de-perfil-sem-autenticacao.md)).
+
 ## UC01: POST /usuarios
 
 `{ "nome": "Ana", "email": "ana@example.com" }` → **201** `{ id, nome, email }`;
@@ -160,9 +182,9 @@ src/
 ├── compartilhado/                erros de banco (infra) e filtro 503 (http)
 ├── identidade/   (C1)            UC01 + porta pública ReconhecimentoDeUsuario
 │   ├── dominio/  aplicacao/  publico/  infra/  http/
-└── oferta/       (C2)            UC02
+└── oferta/       (C2)            UC02, UC22, UC23
     ├── dominio/      PerfilEspecialista, Especialidades, erros, porta do repositório
-    ├── aplicacao/    CadastrarPerfilEspecialista (coordena)
+    ├── aplicacao/    CadastrarPerfilEspecialista, ConsultarPerfilEspecialista, AlterarPerfilEspecialista
     ├── infra/        ORM Entity, mapper, repositório TypeORM
     └── http/         controller, DTO, filtro de erros
 test/

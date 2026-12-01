@@ -71,6 +71,35 @@ export class PerfilEspecialista {
     );
   }
 
+  /**
+   * UC23: altera descrição e/ou especialidades e devolve um NOVO perfil; o
+   * original não muda. Reaproveita as regras do cadastro (RN-UC23-02), exige
+   * ao menos um atributo (RN-UC23-03) e preserva id, dono, situação e data.
+   */
+  alterar(mudancas: {
+    descricao?: string;
+    especialidades?: readonly string[];
+  }): PerfilEspecialista {
+    if (
+      mudancas.descricao === undefined &&
+      mudancas.especialidades === undefined
+    ) {
+      throw new PerfilInvalido('Informe ao menos um atributo a alterar.');
+    }
+    return new PerfilEspecialista(
+      this._id,
+      this._usuarioId,
+      mudancas.descricao === undefined
+        ? this._descricao
+        : validarDescricao(mudancas.descricao),
+      mudancas.especialidades === undefined
+        ? this._especialidades
+        : Especialidades.criar(mudancas.especialidades),
+      this._situacao,
+      new Date(this._criadoEm),
+    );
+  }
+
   get id(): string {
     return this._id;
   }

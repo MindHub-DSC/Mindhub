@@ -70,3 +70,96 @@ Content-Type: application/json
   "especialidades": ["Mentoria"],
   "situacao": "SUSPENSO"
 }
+
+### 7. UC22 — Consultar o perfil criado no passo 2 → 200 (seis campos: id, usuarioId, descricao, especialidades, situacao, criadoEm)
+GET {{base}}/especialistas/{{perfil.response.body.id}}
+
+### 8. UC22 (FA01) — UUID válido sem perfil → 404 "Perfil de especialista não encontrado."
+GET {{base}}/especialistas/{{$guid}}
+
+### 9. UC22 (FA02) — id que não é UUID → 400 na fronteira
+GET {{base}}/especialistas/abc
+
+### 10. UC23 — Alterar descrição e especialidades → 200 com o perfil atualizado (aparado e gravado)
+# ATENÇÃO: grava no banco de desenvolvimento. Execute só no ambiente local.
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "descricao": "  Consultora de produto e de carreira.  ",
+  "especialidades": ["Gestão de produto", "Carreira"]
+}
+
+### 11. UC23 — Alterar só a descrição → 200; as especialidades continuam as do passo 10
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "descricao": "Só a descrição muda."
+}
+
+### 12. UC23 (FA06) — Mesmo valor que o atual → 200 (sucesso idempotente)
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "descricao": "Só a descrição muda."
+}
+
+### 13. UC23 (FA01) — Perfil inexistente → 404
+PATCH {{base}}/especialistas/{{$guid}}
+Content-Type: application/json
+
+{
+  "descricao": "Qualquer."
+}
+
+### 14. UC23 (FA02) — id que não é UUID → 400 na fronteira
+PATCH {{base}}/especialistas/abc
+Content-Type: application/json
+
+{
+  "descricao": "Qualquer."
+}
+
+### 15. UC23 (FA03) — Descrição só com espaços → 400 do domínio; nada é gravado
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "descricao": "   "
+}
+
+### 16. UC23 (FA03) — Especialidades repetidas → 400 do domínio; nada é gravado
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "especialidades": ["Discovery", "discovery"]
+}
+
+### 17. UC23 (FA04) — Atributo não alterável "situacao" → 400 na fronteira; nada é gravado
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "descricao": "Tentando mudar a situação.",
+  "situacao": "SUSPENSO"
+}
+
+### 18. UC23 (FA04) — Atributo não alterável "usuarioId" → 400 na fronteira; nada é gravado
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{
+  "usuarioId": "{{$guid}}"
+}
+
+### 19. UC23 (FA05) — Corpo vazio → 400 "Informe ao menos um atributo a alterar."
+PATCH {{base}}/especialistas/{{perfil.response.body.id}}
+Content-Type: application/json
+
+{}
+
+### 20. Rota inexistente → 404 do Nest (DELETE não faz parte de nenhum UC)
+DELETE {{base}}/especialistas/{{perfil.response.body.id}}
